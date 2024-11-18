@@ -224,9 +224,16 @@ class Tool(object):
         postcode
         M34 7QL  53.4461    -2.0997
         '''
-        # INCOMPLETE: continue your work here
-        return pd.DataFrame(columns=['longitude', 'latitude'],
-                            index=postcodes, dtype=dtype)
+        out = pd.DataFrame(postcodes)
+
+        # get eastings and northings from lookup table
+        east_north = self.lookup_easting_northing(postcodes, dtype=dtype)
+
+        # convert to lat long, and store in our output df
+        out['latitude'], out['longitude'] = get_gps_lat_long_from_easting_northing(east_north['easting'], east_north['northing'])
+
+        # set index to ensure same format as lookup_easting_northing
+        return out.set_index('postcode')
 
     def impute_missing_values(self, dataframe: pd.DataFrame,
                               method: str = 'mean',
