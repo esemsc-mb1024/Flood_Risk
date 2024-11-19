@@ -17,8 +17,16 @@ Add any external references here. This could be links to other documentation, or
 - [Choose a license](https://choosealicense.com/)
 =======
 - [Plotly documentation](https://plotly.com/python/)
+<<<<<<< HEAD
 >>>>>>> ca6a2d7 (Add generic interactive heatmap)
+<<<<<<< HEAD
 >>>>>>> 9a50c03 (Add generic interactive heatmap)
+=======
+=======
+- [UK Postcode format](https://ideal-postcodes.co.uk/guides/uk-postcode-format)
+- [UK 2021 census postcode resident and household estimates](https://www.nomisweb.co.uk/sources/census_2021_pc)
+>>>>>>> c1a258d (add updated districts data)
+>>>>>>> a56f2aa (add updated districts data)
 
 ## Books
 
