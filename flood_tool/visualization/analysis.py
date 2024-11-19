@@ -15,7 +15,7 @@ from flood_tool.tool import _data_dir
 from flood_tool.geo import get_easting_northing_from_gps_lat_long
 from flood_tool.visualization.live import get_stations
 
-__all__ = ['plot_risk_map', 'plot_postcode_density', 'plot_flooding_histogram']
+__all__ = ['plot_risk_map', 'plot_postcode_density', 'plot_flooding_histogram', 'plot_postcode_density']
 
 DEFAULT_POSTCODE_FILE = os.path.join(
     _data_dir, 'postcodes_labelled.csv'
@@ -72,6 +72,7 @@ def plot_risk_map(risk_data:pd.DataFrame,
                   river_data:pd.DataFrame = None, river_plot_type:str = 'high',
                   tidal_data:pd.DataFrame = None, tidal_plot_type:str = 'mean',
                   coordinates:Sequence=['easting', 'northing'], risk_col:str = 'riskLabel',
+                  risk_col = 'riskLabel',
                   dx=1000, cmap = 'YlOrRd', figsize = (8,8)):
     '''
     Plot a heatmap of a given risk variable. Optionally, also plot given rainfall, river level,
