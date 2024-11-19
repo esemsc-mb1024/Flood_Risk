@@ -9,7 +9,7 @@ import pandas as pd
 import matplotlib
 import matplotlib.pyplot as plt
 
-__all__ = ['plot_risk_map']
+__all__ = ['plot_risk_map', 'plot_postcode_density']
 
 DEFAULT_POSTCODE_FILE = os.path.join(
     os.path.dirname(__file__), 'resources', 'postcodes_unlabelled.csv'
@@ -23,7 +23,12 @@ def plot_postcode_density(
 ):
     '''Plot a postcode density map from a postcode file.'''
 
-    pdb = pd.read_csv(postcode_file)
+    if isinstance(postcode_file, str):
+        pdb = pd.read_csv(postcode_file)
+    elif isinstance(postcode_file, pd.DataFrame):
+        pdb = postcode_file
+    else:
+        raise ValueError('postcode_file input should be either a filepath (str) or pandas DataFrame')
 
     bbox = (
         pdb[coordinate[0]].min() - 0.5 * dx,
@@ -54,7 +59,8 @@ def plot_postcode_density(
     plt.colorbar()
 
 
-def plot_risk_map(risk_data, coordinate=['easting', 'northing'], dx=1000):
+def plot_risk_map(risk_data, coordinate=['easting', 'northing'], risk_col = 'riskLabel',
+                  dx=1000):
     '''Plot a risk map.'''
 
     bbox = (
@@ -76,7 +82,7 @@ def plot_risk_map(risk_data, coordinate=['easting', 'northing'], dx=1000):
 
     Z = np.zeros(nx, int)
 
-    for x, y, val in risk_data[coordinate + 'risk'].values:
+    for x, y, val in risk_data[coordinate + [risk_col]].values:
         Z[
             math.floor((x - bbox[0]) / dx), math.floor((y - bbox[2]) / dx)
         ] += val

@@ -3,6 +3,7 @@
 Add any external references here. This could be links to other documentation, or other resources that are relevant to the project.
 
 ## Websites
+- [Plotly documentation](https://plotly.com/python/)
 
 ## Books
 
