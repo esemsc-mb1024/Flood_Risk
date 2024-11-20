@@ -678,7 +678,7 @@ class Tool(object):
 
         out['humanRisk'] = 0.1 * out['floodProb'] * out['population']
 
-        return out
+        return out[['postcode', 'humanRisk']].set_index('postcode')
 
     def estimate_annual_flood_economic_risk(
             self, postcodes: Sequence[str],
