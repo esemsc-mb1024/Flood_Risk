@@ -25,8 +25,15 @@ Add any external references here. This could be links to other documentation, or
 =======
 - [UK Postcode format](https://ideal-postcodes.co.uk/guides/uk-postcode-format)
 - [UK 2021 census postcode resident and household estimates](https://www.nomisweb.co.uk/sources/census_2021_pc)
+<<<<<<< HEAD
 >>>>>>> c1a258d (add updated districts data)
+<<<<<<< HEAD
 >>>>>>> a56f2aa (add updated districts data)
+=======
+=======
+- [Mean of medians / Median of medians](https://www.reddit.com/r/math/comments/6pgdk9/mean_of_medians_median_of_medians/)
+>>>>>>> 65ee7f8 (functioning (but not perfect) risk calculations.  need to fix NaNs!)
+>>>>>>> 57c7133 (functioning (but not perfect) risk calculations.  need to fix NaNs!)
 
 ## Books
 
