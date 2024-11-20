@@ -103,9 +103,21 @@ class Tool(object):
             district_data = os.path.join(_data_dir,
                                          'district_data.csv')
 
+        # store all input data
         self._postcodedb = pd.read_csv(labelled_unit_data)
+        self._unlabelled_postcodedb = pd.read_csv(unlabelled_unit_data)
+        self._district_data = pd.read_csv(district_data)
+        self._sector_data = pd.read_csv(sector_data)
 
-        # continue your work here
+        # reference dictionary for probabilities
+        self._class_to_flood_prob = {7: 0.05,  # note class 7 is >= 5%. Given label is the lower bound.
+                               6: 0.03,
+                               5: 0.02,
+                               4: 0.01,
+                               3: 0.005,
+                               2: 0.002,
+                               1: 0.001}  # note class 1 is <= 0.1%. Given label is the upper bound.
+
 
     def fit(self, models: List = [], update_labels: str = '',
             update_hyperparameters: bool = False, **kwargs):
@@ -433,7 +445,7 @@ class Tool(object):
         Parameters
         ----------
 
-        eastingss : sequence of floats
+        eastings : sequence of floats
             Sequence of OSGB36 eastings.
         northings : sequence of floats
             Sequence of OSGB36 northings.
@@ -497,7 +509,9 @@ class Tool(object):
         else:
             raise NotImplementedError(f'method {method} not implemented')
 
-    def estimate_total_value(self, postal_data: Sequence[str]) -> pd.Series:
+    def estimate_total_value(self, postal_data: Sequence[str], 
+                             prediction_method = 'all_england_median',
+                             imputation_method = 'knn') -> pd.Series:
         '''
         Return a series of estimates of the total property values
         of a sequence of postcode units or postcode sectors.
@@ -511,6 +525,10 @@ class Tool(object):
         postal_data : sequence of strs
             Sequence of postcode units or postcode sectors (either
             may be used).
+        imputation_method : str (optional)
+            The strategy to impute missing values in the house price 
+            data with. One of `knn`, `most_frequent`, `mean`, or 
+            another strategy recognised by sklearn's SimpleImputer.
 
 
         Returns
@@ -519,8 +537,102 @@ class Tool(object):
         pandas.Series
             Series of total property value estimates indexed by locations.
         '''
+        # get reference data, with which we can look up medianPrice
 
-        raise NotImplementedError
+        # labelled data is missing some median price values - predict these using the requested method
+        labelled = self._postcodedb[['postcode', 'medianPrice']]
+        labelled_missing = labelled[labelled['medianPrice'].isna()]
+        labelled_missing.loc[:,'medianPrice'] = self.predict_median_house_price(labelled_missing['postcode'], 
+                                                                          method = prediction_method)
+        
+        # impute missing data in other columns
+        unlabelled = self.impute_missing_values(self._unlabelled_postcodedb, method = imputation_method)
+        unlabelled['medianPrice'] = self.predict_median_house_price(unlabelled['postcode'], 
+                                                                    method = prediction_method) 
+
+        house_price_data = pd.concat([labelled, unlabelled[['postcode','medianPrice']]])
+
+        # get sector data for reference
+        sector_data = self._sector_data.copy()
+        sector_data['postcodeSector'] = sector_data['postcodeSector'].str.replace('  ', ' ')
+        
+        # determine if we have been given sector or total postcode data
+        # by inspecting the length of the outward element
+        _, outward_code = postal_data[0].split()
+        if len(outward_code) == 1:
+            postal_data_type = 'postcodeSector'
+            out = pd.DataFrame(postal_data, columns = ['postcodeSector'])
+            out = out.join(sector_data.set_index('postcodeSector'), on = 'postcodeSector')
+
+            # join the median house price. as we are using sector data, we will take the mean of all postcodes (i.e. the mean-median price)
+            house_price_data['postcodeSector'] = house_price_data['postcode'].apply(lambda x: x.split()[0]+' '+x.split()[1][0])
+            out = out.join(house_price_data.groupby('postcodeSector').agg('mean'), on = 'postcodeSector')
+
+        else:
+            postal_data_type = 'postcode'
+            out = pd.DataFrame(postal_data, columns = ['postcode'])
+            
+            # join number of houses. only have data per sector, so use mean values as an approximation.
+            out['postcodeSector'] = out['postcode'].apply(lambda x: x.split()[0]+' '+x.split()[1][0])  # sector is outward code+space+first letter of inward
+            out = out.join(sector_data.set_index('postcodeSector'), on = 'postcodeSector')
+            out['households'] = out['households']/out['numberOfPostcodeUnits']  # taking the no. households as the mean household count per postcode in the sector
+
+            # join median house price
+            out = out.join(house_price_data.set_index('postcode'), on = 'postcode')
+        
+
+        out['totalValue'] = out['households'] * out['medianPrice']
+
+        return out[[postal_data_type, 'totalValue']].set_index(postal_data_type)
+    
+    def estimate_total_population(self, postal_data: Sequence[str]) -> pd.Series:
+        '''
+        Return a series of estimates of the total population
+        of a sequence of postcode units or postcode sectors.
+
+        The estimate is based on data on the headcount of postocode
+        sectors. Due to this, estimates of sector data will be more 
+        precise.
+
+        Parameters
+        ----------
+
+        postal_data : sequence of strs
+            Sequence of postcode units or postcode sectors (either
+            may be used).
+
+
+        Returns
+        -------
+
+        pandas.Series
+            Series of total population estimates indexed by locations.
+        '''
+        # get sector data for reference
+        sector_data = self._sector_data.copy()
+        sector_data['postcodeSector'] = sector_data['postcodeSector'].str.replace('  ', ' ')
+
+
+        # determine if we have been given sector or total postcode data
+        # by inspecting the length of the outward element
+        _, outward_code = postal_data[0].split()
+        if len(outward_code) == 1:
+            postal_data_type = 'postcodeSector'
+            out = pd.DataFrame(postal_data, columns = ['postcodeSector'])
+            out = out.join(sector_data.set_index('postcodeSector'), on = 'postcodeSector', how = 'left')
+        else:
+            postal_data_type = 'postcode'
+            out = pd.DataFrame(postal_data, columns = ['postcode'])
+
+            out['postcodeSector'] = out['postcode'].apply(lambda x: x.split()[0]+' '+x.split()[1][0])  # sector is outward code, space, first letter of inward
+            
+            
+            out = out.join(sector_data.set_index('postcodeSector'), on = 'postcodeSector', how = 'left')
+            out['headcount'] = out['headcount']/out['numberOfPostcodeUnits']  # taking the headcount as the mean headcount/postcode in the sector
+
+        out.rename(columns={'headcount':'population'}, inplace = True)
+
+        return out[[postal_data_type, 'population']].set_index(postal_data_type)
 
     def estimate_annual_human_flood_risk(self, postcodes: Sequence[str],
                                          risk_labels: [pd.Series | None] = None
@@ -529,9 +641,10 @@ class Tool(object):
         Return a series of estimates of the risk to human life for a
         collection of postcodes.
 
-        Risk is defined here as an impact coefficient multiplied by the
+        Risk is defined here as an impact coefficient (0.1) multiplied by the
         estimated number of people under threat multiplied by the probability
-        of an event.
+        of an event. I.e.:
+            Risk = 0.1 * (total population) * (flood probability)
 
         Parameters
         ----------
@@ -549,22 +662,38 @@ class Tool(object):
             Series of total annual human flood risk estimates
             indexed by postcode.
         '''
+        if isinstance(risk_labels, type(None)):
+            # if no risk labels specified, predict using our model
+            out = self.predict_flood_class_from_postcode(postcodes)
+        else:
+            # otherwise, just extract those specified
+            out = risk_labels[risk_labels.index.isin(postcodes)].copy()
 
-        risk_labels = (risk_labels or
-                       self.get_flood_class_from_postcodes(postcodes))
+        out = out.reset_index()  # convert to DataFrame
+        out.rename(columns = {'index':'postcode'}, inplace = True)
+        out['floodProb'] = out['riskLabel'].map(self._class_to_flood_prob)
 
-        raise NotImplementedError
+        # delegate getting population data to function
+        out = out.join(self.estimate_total_population(postcodes), on = 'postcode')
+
+        out['humanRisk'] = 0.1 * out['floodProb'] * out['population']
+
+        return out
 
     def estimate_annual_flood_economic_risk(
             self, postcodes: Sequence[str],
-            risk_labels: [pd.Series | None] = None
+            risk_labels: [pd.Series | None] = None,
+            prediction_method: dict = {'flood_class':'all_zero_risk',
+                                       'total_value':'all_england_median'},
+            imputation_method: str = 'knn'
             ) -> pd.Series:
         '''
         Return a series of estimates of the total economic property risk
         for a collection of postcodes.
 
-        Risk is defined here as a damage coefficient multiplied by the
-        value under threat multiplied by the probability of an event.
+        Risk is defined here as a damage coefficient (0.05) multiplied by the
+        value under threat multiplied by the probability of an event. I.e.:
+            Risk = 0.05 * (total property value) * (flood probability)
 
         Parameters
         ----------
@@ -574,6 +703,14 @@ class Tool(object):
         risk_labels: pandas.Series (optional)
             optionally provide a Pandas Series containing flood risk
             classifiers, as predicted by get_flood_class_from_postcodes.
+        prediction_method: str (optional)
+            The method to predict medianPrice for in the unlabelled dataset.
+            Methods should be taken from `flood_tool.house_price_methods`.
+        imputation_method : str (optional)
+            The strategy to impute missing values in the house price 
+            data with. One of `knn`, `most_frequent`, `mean`, or 
+            another strategy recognised by sklearn's SimpleImputer.
+
 
         Returns
         -------
@@ -582,8 +719,21 @@ class Tool(object):
             Series of total annual economic flood risk estimates indexed
             by postcode.
         '''
+        # if not provided, predict flood class. otherwise, just extract those provided
+        if isinstance(risk_labels, type(None)):
+            out = self.predict_flood_class_from_postcode(postcodes, method = prediction_method['flood_class'])
+        else:
+            # otherwise, just extract those specified
+            out = risk_labels[risk_labels['postcode'].isin(postcodes)].copy()
+        
+        # dataframe storing calculations - to be indexed with the final result and returned
+        out = out.reset_index()
+        out.rename(columns = {'index':'postcode'}, inplace = True)
 
-        risk_labels = (risk_labels or
-                       self.get_flood_class_from_postcodes(postcodes))
+        out['floodProb'] = out['riskLabel'].map(self._class_to_flood_prob)
+        
+        out = out.join(self.estimate_total_value(postcodes, prediction_method['total_value'], imputation_method), on = 'postcode')
 
-        raise NotImplementedError
+        out['economicRisk'] = 0.05 * out['floodProb'] * out['totalValue']
+
+        return out[['postcode','economicRisk']].set_index('postcode')
