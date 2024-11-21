@@ -3,6 +3,7 @@
 Add any external references here. This could be links to other documentation, or other resources that are relevant to the project.
 
 ## Websites
+- [Choose a license](https://choosealicense.com/)
 - [Plotly documentation](https://plotly.com/python/)
 - [UK Postcode format](https://ideal-postcodes.co.uk/guides/uk-postcode-format)
 - [UK 2021 census postcode resident and household estimates](https://www.nomisweb.co.uk/sources/census_2021_pc)
