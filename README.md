@@ -1,8 +1,8 @@
 # Flood Risk Prediction tool
 
 ## Deadlines
--  **Code: 12pm GMT Friday 24th November 2023**
--  **Presentation and one-page report: 4pm GMT Friday 24th November 2023**
+-  **Code: 12pm GMT Friday 22nd November 2024**
+-  **Presentation and one-page report: 4pm GMT Friday 22th November 2024**
 
 You should update this document in the course of your work to reflect the scope and abilities of your project, as well as to provide appropriate instuctions to potential users (and markers) of your code.
 
@@ -38,11 +38,43 @@ This README file *should be updated* over the course of your group's work to rep
 
 ### Software Installation Guide
 
-*To be written by you during the week*
+The flood risk prediction tool can be installed using [pip](https://pip.pypa.io/en/stable/):
+
+```bash
+pip install flood_tool
+```
 
 ### User instructions
 
-*To be written by you during the week*
+The flood risk prediction tool (flood tool) provides a variety of analysis tools to help evaluate the risk of flooding across England at the postcocde level.
+
+Prediction methods are provided via `flood_tool.Tool()`. The primary use of this class is to estimate the annual human or economic flood risk in a given area in England, specified by postcodes. These methods are accessed via `Tool().estimate_annual_human_flood_risk()` and `Tool().estimate_annual_flood_economic_risk()`. The user can additionally access methods to estimate the underlying variables used in these estimates, such as median house price (`Tool().predict_median_house_price()`), or whether a postcode has been flooded in the past (`Tool().predict_historic_flooding()`).
+
+The module additionally provides functionality to visualise flood data. Interactive heatmaps of flood risk are available using `flood_tool.variable_heatmap()`, specifying the risk variable to be plot. Rainfall measurements from the [Environment Agency flood monitoring stations](https://environment.data.gov.uk/flood-monitoring/doc/rainfall) can be plot using `flood_tool.plot_rainfall_rate()`.
+
+An example workflow is provided below:
+
+```python
+import flood_tool as ft
+import pandas as pd
+
+tool = ft.Tool()
+
+models_to_train = ['fcp_Random_Forest_Classifier',  # model for flood probability
+                   'all_england_median',]  # model for house prices
+
+tool.fit(models = models_to_train)  # fit using default data
+
+postcodes = ['GL6 0PY', 'GL5 1AA', 'SW1A 1AA', 'CH65 6RZ']
+
+postcode_human_flood_risk = tool.estimate_annual_human_flood_risk(postcodes).reset_index()
+postcode_economic_flood_risk = tool.estimate_annual_flood_economic_risk(postcodes)
+
+# plot the economic flood risk
+ft.variable_heatmap(postcode_economic_flood_risk, variable = 'humanRisk')
+```
+
+
 
 ### Documentation
 
