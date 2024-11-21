@@ -117,7 +117,7 @@ def plot_risk_map(risk_data:pd.DataFrame,
     plt.axis('equal')
     plt.colorbar(label = risk_col+' density')
 
-def plot_historic_flooding(flood_data:pd.DataFrame, 
+def plot_historic_flooding_map(flood_data:pd.DataFrame, 
                            coordinates:Sequence=['easting', 'northing'], flood_col:str = 'historicallyFlooded',
                            dx=1000, cmap = 'Blues'):
     '''
@@ -169,3 +169,4 @@ def plot_historic_flooding(flood_data:pd.DataFrame,
     )
     plt.axis('equal')
     plt.colorbar(label='number of flooding events')
+
