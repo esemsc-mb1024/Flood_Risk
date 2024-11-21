@@ -9,18 +9,18 @@ Flood prediction tool using machine learning for UK [Environment Agency](https:/
 ### Flood Risk Tool
 
 #### Prediction Models
-- [ ] **Imputation**
-  - [ ] `soilType`
-  - [ ] `elevation`
-  - [ ] `nearestWatercourse`
-  - [ ] `distanceToWatercourse`
-  - [ ] `localAuthority`
+- [x] **Imputation**
+  - [x] `soilType`
+  - [x] `elevation`
+  - [x] `nearestWatercourse`
+  - [x] `distanceToWatercourse`
+  - [x] `localAuthority`
 - [ ] **Create models**
-  - [ ] Flood probability classifier
+  - [x] Flood probability classifier
     - Postcode -> risk class (1 (<=0.1%) to 7 (>=5%))
   - [ ] Median house price regressor
     - Postcode -> median house price
-  - [ ] Historic flooding
+  - [x] Historic flooding
     - Postcode -> has experienced flooding? (True/False)
   - [ ] Local Authority classifier
     - OSGB36 coords -> Local authority name

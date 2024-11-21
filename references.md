@@ -7,6 +7,7 @@ Add any external references here. This could be links to other documentation, or
 - [UK Postcode format](https://ideal-postcodes.co.uk/guides/uk-postcode-format)
 - [UK 2021 census postcode resident and household estimates](https://www.nomisweb.co.uk/sources/census_2021_pc)
 - [Mean of medians / Median of medians](https://www.reddit.com/r/math/comments/6pgdk9/mean_of_medians_median_of_medians/)
+- [How can the resolution of a Scattergeo plotly figure in Python be increased?](https://community.plotly.com/t/how-can-the-resolution-of-a-scattergeo-plotly-figure-in-python-be-increased/1192)
 
 ## Books
 

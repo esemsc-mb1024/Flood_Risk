@@ -10,10 +10,12 @@ import matplotlib
 import matplotlib.pyplot as plt
 from collections.abc import Sequence
 
+from flood_tool.tool import _data_dir
+
 __all__ = ['plot_risk_map', 'plot_postcode_density', 'plot_historic_flooding']
 
 DEFAULT_POSTCODE_FILE = os.path.join(
-    os.path.dirname(__file__), 'resources', 'postcodes_unlabelled.csv'
+    _data_dir, 'postcodes_labelled.csv'
 )
 
 
@@ -57,7 +59,9 @@ def plot_postcode_density(
         X, Y, np.where(Z > 0, Z, np.nan).T, norm=matplotlib.colors.LogNorm(), cmap = cmap
     )
     plt.axis('equal')
-    plt.colorbar()
+    plt.axis('off')
+    plt.colorbar(label = 'postcode density')
+
 
 
 def plot_risk_map(risk_data:pd.DataFrame, 
@@ -97,9 +101,12 @@ def plot_risk_map(risk_data:pd.DataFrame,
 
     X, Y = np.meshgrid(x, y)
 
-    Z = np.zeros(nx, int)
+    Z = np.zeros(nx, float)
 
     for x, y, val in risk_data[coordinates + [risk_col]].values:
+        if val != val:
+            # skip nan values
+            continue
         Z[
             math.floor((x - bbox[0]) / dx), math.floor((y - bbox[2]) / dx)
         ] += val
@@ -150,6 +157,9 @@ def plot_historic_flooding(flood_data:pd.DataFrame,
     Z = np.zeros(nx, int)
 
     for x, y, val in flood_data[coordinates + [flood_col]].values:
+        if val != val:
+            # skip nan values
+            continue
         Z[
             math.floor((x - bbox[0]) / dx), math.floor((y - bbox[2]) / dx)
         ] += int(val)  # val is bool, so 1 if True or 0 otherwise
