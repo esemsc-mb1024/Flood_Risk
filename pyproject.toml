@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools"]
+
+[project]
+name = "Flood Tool"
+version = "1.0"
+description = "Flood Risk Analysis Tool"
+readme = "README.md"
+authors = [
+    {name = "Sayan Sovetkhan", email = "sayan.sovetkhan24@imperial.ac.uk"},
+    {name = "Xiangxin Zhao", email = "xiangxin.zhao24@imperial.ac.uk"},
+    {name = "Parvin Hajiyeva", email = "parvin.hajiyeva24@imperial.ac.uk"},
+    {name = "Hugo Neely", email = "hugo.neely24@imperial.ac.uk"},
+    {name = "Qihan Zhang", email = "qihan.zhang24@imperial.ac.uk"},
+    {name = "Qinran Cai", email = "sayan.sovetkhan24@imperial.ac.uk"},
+    {name = "Matthew Barrett", email = "matthew.barrett24@imperial.ac.uk"}
+]
+dependencies = [
+    "matplotlib",
+    "numpy",
+    "pandas",
+    "scikit-learn",
+    "scipy",
+    "plotly",
+    "xgboost",
+    "ipywidgets"
+]
+requires-python = ">=3.12"
+classifiers = ["License :: OSI Approved :: MIT License"]
+keywords = ["flooding", "flood", "flood risk", "weather"]

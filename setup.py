@@ -2,19 +2,20 @@
 
 from setuptools import setup
 
-# Modify, update, and improve this file as necessary.
-
 setup(
     name="Flood Tool",
-    version="0.5",
+    version="1.0",
     description="Flood Risk Analysis Tool",
-    author="ACDS project Team X",  # update this
-    packages=["flood_tool"],  # DON'T install the scoring package
+    author="ACDS project Team Ure",
+    packages=["flood_tool"], 
     install_requires=[
         "matplotlib",
         "numpy",
         "pandas",
-        "folium",
         "scikit-learn",
+        "scipy",
+        "plotly",
+        "xgboost",
+        "ipywidgets"
     ],
 )
