@@ -1322,7 +1322,7 @@ class Tool(object):
 
             # join the median house price. as we are using sector data, we will take the mean of all postcodes (i.e. the mean-median price)
             house_price_data['postcodeSector'] = house_price_data['postcode'].apply(lambda x: x.split()[0]+' '+x.split()[1][0])
-            out = out.join(house_price_data.groupby('postcodeSector').agg('mean'), on = 'postcodeSector')
+            out = out.join(house_price_data.groupby('postcodeSector').agg({'medianPrice':'mean'}), on = 'postcodeSector')
 
         else:
             postal_data_type = 'postcode'
