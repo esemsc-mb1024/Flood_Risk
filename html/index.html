@@ -1,0 +1,1220 @@
+<!DOCTYPE html>
+
+<html lang="en" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
+
+    <title>The Team Ure Flood Prediction Tool &#8212; Flood Tool  documentation</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=61cd365c" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=12dfc556" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=9a2dae69"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Data Formats" href="data_formats.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="the-team-ure-flood-prediction-tool">
+<h1>The Team Ure Flood Prediction Tool<a class="headerlink" href="#the-team-ure-flood-prediction-tool" title="Link to this heading">¶</a></h1>
+<p>This package implements a flood risk prediction and visualization tool.</p>
+<section id="installation-instructions">
+<h2>Installation Instructions<a class="headerlink" href="#installation-instructions" title="Link to this heading">¶</a></h2>
+<p>Required packages:
+matplotlib
+numpy
+pandas
+scikit-learn
+scipy
+xgboost
+plotly
+ipywidgets
+pytest
+pytest-cov
+pytest-timeout</p>
+</section>
+<section id="quick-usage-guide">
+<h2>Quick Usage guide<a class="headerlink" href="#quick-usage-guide" title="Link to this heading">¶</a></h2>
+<p>Train the specified models with a labeled dataset and generate predictions on the test data.
+The method will update the labeled dataset if a new one is provided, training the models of
+your choice using this data. It also allows for optional updates to the hyperparameters
+during the training process.</p>
+</section>
+<section id="further-documentation">
+<h2>Further Documentation<a class="headerlink" href="#further-documentation" title="Link to this heading">¶</a></h2>
+<div class="toctree-wrapper compound">
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="data_formats.html">Data Formats</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="data_formats.html#unit-level-data">Unit level Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_formats.html#sector-level-data">Sector Level Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_formats.html#distrist-level-data">Distrist level Data</a></li>
+<li class="toctree-l2"><a class="reference internal" href="data_formats.html#environment-agency-data">Environment Agency Data</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">Regression and Classification models</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="models.html#risk-class-prediction-models">Risk Class Prediction Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#histric-flooding-prediction-models">Histric Flooding Prediction Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#house-price-prediction-models">House Price Prediction Models</a></li>
+<li class="toctree-l2"><a class="reference internal" href="models.html#local-authority-prediction-models">Local Authority Prediction Models</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="coordinates.html">Distance Measuring &amp; Geodetic Transformations</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="coordinates.html#distances-on-the-earth">Distances on the Earth</a></li>
+<li class="toctree-l2"><a class="reference internal" href="coordinates.html#leveraging-projections">Leveraging Projections</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html">Flood Data Visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html#rainfall-and-station-mapping">Rainfall and Station Mapping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html#interactive-visualizations">Interactive Visualizations</a></li>
+</ul>
+</div>
+</section>
+<section id="module-flood_tool">
+<span id="function-apis"></span><h2>Function APIs<a class="headerlink" href="#module-flood_tool" title="Link to this heading">¶</a></h2>
+<p>Python flood risk analysis tool</p>
+<dl class="py class">
+<dt class="sig sig-object py" id="flood_tool.Tool">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">Tool</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">labelled_unit_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">unlabelled_unit_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sector_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">district_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">additional_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{}</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.Tool" title="Link to this definition">¶</a></dt>
+<dd><p>Class to interact with a postcode database file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>unlabelled_unit_data</strong> (<em>str</em><em>, </em><em>optional</em>) – Filename of a .csv file containing geographic location
+data for postcodes.</p></li>
+<li><p><strong>labelled_unit_data</strong> (<em>str</em><em>, </em><em>optional</em>) – Filename of a .csv containing class labels for specific
+postcodes.</p></li>
+<li><p><strong>sector_data</strong> (<em>str</em><em>, </em><em>optional</em>) – Filename of a .csv file containing information on households
+by postcode sector.</p></li>
+<li><p><strong>district_data</strong> (<em>str</em><em>, </em><em>optional</em>) – Filename of a .csv file containing information on households
+by postcode district.</p></li>
+<li><p><strong>additional_data</strong> (<em>dict</em><em>, </em><em>optional</em>) – Dictionary containing additional .csv files containing addtional
+information on households.</p></li>
+</ul>
+</dd>
+</dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.estimate_annual_flood_economic_risk">
+<span class="sig-name descname"><span class="pre">estimate_annual_flood_economic_risk</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">risk_labels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="p"><span class="pre">[</span></span><span class="pre">pandas.core.series.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prediction_method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{'flood_class':</span> <span class="pre">'all_zero_risk',</span> <span class="pre">'total_value':</span> <span class="pre">'all_england_median'}</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">imputation_method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'knn'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.estimate_annual_flood_economic_risk" title="Link to this definition">¶</a></dt>
+<dd><p>Estimate the annual economic flood risk for a collection of postcodes.</p>
+<p>This method calculates the total annual economic flood risk for each given postcode
+based on property values and flood probabilities. The risk is defined as:</p>
+<blockquote>
+<div><p>Risk = 0.05 * (total property value) * (flood probability)</p>
+</div></blockquote>
+<p>If <cite>risk_labels</cite> are not provided, the method predicts flood risk classifiers
+using the specified prediction method. Missing property values are imputed
+using the chosen imputation strategy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postcodes</strong> (<em>sequence</em><em> of </em><em>str</em>) – A sequence of postcode units for which economic flood risk is to be estimated.</p></li>
+<li><p><strong>risk_labels</strong> (<em>pandas.Series</em><em>, </em><em>optional</em>) – A Pandas Series containing flood risk classifications, indexed by postcodes.
+If not provided, the method will predict risk labels using the specified
+<cite>prediction_method[‘flood_class’]</cite>.</p></li>
+<li><p><strong>prediction_method</strong> (<em>dict</em><em>, </em><em>optional</em>) – A dictionary specifying the methods used for predictions:
+- <cite>‘flood_class’</cite>: The method to predict flood risk classifications. Must
+be a key in <cite>flood_tool.flood_class_from_postcode_methods</cite>.
+- <cite>‘total_value’</cite>: The method to predict median property value. Must be
+a key in <cite>flood_tool.house_price_methods</cite>.
+Default is <cite>{‘flood_class’: ‘all_zero_risk’, ‘total_value’: ‘all_england_median’}</cite>.</p></li>
+<li><p><strong>imputation_method</strong> (<em>str</em><em>, </em><em>optional</em>) – The strategy to impute missing property values. Options include:
+- <cite>‘knn’</cite>: Use K-Nearest Neighbors for imputation.
+- <cite>‘most_frequent’</cite>: Fill missing values with the most frequent value.
+- <cite>‘mean’</cite>: Fill missing values with the mean.
+- Any other strategy supported by sklearn’s <cite>SimpleImputer</cite>.
+Default is <cite>‘knn’</cite>.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series of total annual economic flood risk estimates, indexed by postcode.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the property value data or flood probabilities are missing or invalid.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>The flood risk probability is mapped from the flood risk classification</p></li>
+</ul>
+<p>using <cite>self._class_to_flood_prob</cite>.
+- Property value data is estimated using the <cite>estimate_total_value</cite> method.
+- Missing property values are handled using the specified imputation strategy.
+- The damage coefficient is set as a constant (0.05) for all calculations.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.estimate_annual_human_flood_risk">
+<span class="sig-name descname"><span class="pre">estimate_annual_human_flood_risk</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">risk_labels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="p"><span class="pre">[</span></span><span class="pre">pandas.core.series.Series</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.estimate_annual_human_flood_risk" title="Link to this definition">¶</a></dt>
+<dd><p>Estimate the annual human flood risk for a collection of postcodes.</p>
+<p>This method calculates the total annual risk to human life for each
+given postcode, based on population estimates and flood probability.
+Risk is defined as:</p>
+<blockquote>
+<div><p>Risk = 0.1 * (total population) * (flood probability)</p>
+</div></blockquote>
+<p>If <cite>risk_labels</cite> are not provided, the method predicts flood risk
+classifiers using <cite>predict_flood_class_from_postcode</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postcodes</strong> (<em>sequence</em><em> of </em><em>str</em>) – A sequence of postcode units for which flood risk is to be estimated.</p></li>
+<li><p><strong>risk_labels</strong> (<em>pandas.Series</em><em>, </em><em>optional</em>) – A Series containing flood risk classifications, indexed by postcodes.
+If not provided, the method will automatically predict risk labels
+using the internal model.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series of total annual human flood risk estimates, indexed by postcode.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the population data or flood probabilities are missing or invalid.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>The flood risk probability is mapped from the flood risk classification</p></li>
+</ul>
+<p>using <cite>self._class_to_flood_prob</cite>.
+- Population data is estimated using the <cite>estimate_total_population</cite> method.
+- The impact coefficient is set as a constant (0.1) for all calculations.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.estimate_total_population">
+<span class="sig-name descname"><span class="pre">estimate_total_population</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postal_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.estimate_total_population" title="Link to this definition">¶</a></dt>
+<dd><p>Estimate the total population for a sequence of postcode units or sectors.</p>
+<p>This method calculates population estimates for either postcode units or
+postcode sectors based on sector-level headcount data. Estimates for
+postcode sectors are more precise due to the aggregated nature of the data,
+while estimates for postcode units are derived by distributing the sector
+population among its units.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>postal_data</strong> (<em>sequence</em><em> of </em><em>str</em>) – A sequence of postcode units (e.g., “AB1 2CD”) or postcode sectors
+(e.g., “AB1 2”).</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series containing the total population estimates, indexed by the input
+postcodes (either postcode units or postcode sectors).</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><p><strong>ValueError</strong> – If the input <cite>postal_data</cite> format is invalid or cannot be processed.</p>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>For postcode sectors, the population is directly retrieved from sector-level</p></li>
+</ul>
+<p>data.
+- For postcode units, the population is estimated by dividing the sector
+population equally among all units in the sector.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.estimate_total_value">
+<span class="sig-name descname"><span class="pre">estimate_total_value</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postal_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prediction_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'all_england_median'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">imputation_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'knn'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.estimate_total_value" title="Link to this definition">¶</a></dt>
+<dd><p>Return a series of estimates of the total property values
+of a sequence of postcode units or postcode sectors.</p>
+<p>The estimate is based on the median house price for the area and an
+estimate of the number of properties it contains.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postal_data</strong> (<em>sequence</em><em> of </em><em>strs</em>) – Sequence of postcode units or postcode sectors (either
+may be used).</p></li>
+<li><p><strong>imputation_method</strong> (<em>str</em><em> (</em><em>optional</em><em>)</em>) – The strategy to impute missing values in the house price
+data with. One of <cite>knn</cite>, <cite>most_frequent</cite>, <cite>mean</cite>, or
+another strategy recognised by sklearn’s SimpleImputer.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Series of total property value estimates indexed by locations.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.fit">
+<span class="sig-name descname"><span class="pre">fit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">models</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">[]</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">update_labels</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">update_hyperparameters</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">bool</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.Tool.fit" title="Link to this definition">¶</a></dt>
+<dd><p>Fit/train specified models using a labeled dataset and make predictions on test data.</p>
+<p>This method updates the labeled data if a new dataset is provided, trains the specified
+models using the labeled dataset, and makes predictions on the test data. Optionally,
+hyperparameters for the models can be updated during training.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>models</strong> (<em>list</em><em> of </em><em>str</em><em>, </em><em>optional</em>) – List of model keys to train. If not provided, all available models
+will be trained by default.</p></li>
+<li><p><strong>update_labels</strong> (<em>str</em><em>, </em><em>optional</em>) – Path to a .csv file containing an updated labeled dataset. If provided,
+the labeled dataset will be updated before training.</p></li>
+<li><p><strong>update_hyperparameters</strong> (<em>bool</em><em>, </em><em>optional</em>) – Whether to allow hyperparameter tuning for the models during training. Default is False.</p></li>
+<li><p><strong>**kwargs</strong> (<em>dict</em>) – Additional hyperparameters to pass to the models during training, if applicable.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>This method does not return a value but updates the trained model objects and
+stores the combined prediction DataFrame in <cite>self._result_df</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>None</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>ValueError</strong> – If a specified model key is not found in any predefined model groups.</p></li>
+<li><p><strong>RuntimeError</strong> – If predictions fail or the data is improperly formatted.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>The method first updates the labeled dataset if <cite>update_labels</cite> is provided.</p></li>
+<li><p>Training is performed on the labeled dataset, and predictions are made on</p></li>
+</ul>
+<p>the test dataset stored in <cite>self.unlabelled_unit_data</cite>.
+- For classification models in <cite>historic_flooding_methods</cite>, predictions are
+thresholded using predefined probabilities.
+- Results are stored as a combined DataFrame with test predictions and labeled
+data merged together.</p>
+<p class="rubric">Examples</p>
+<p>Example usage of <cite>fit</cite> method:</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tool</span> <span class="o">=</span> <span class="n">Tool</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tool</span><span class="o">.</span><span class="n">fit</span><span class="p">(</span><span class="n">models</span><span class="o">=</span><span class="p">[</span><span class="s2">&quot;hf_Random_Forest_Classifier&quot;</span><span class="p">,</span> <span class="s2">&quot;hf_XGBClassifier&quot;</span><span class="p">],</span>
+<span class="go">            update_labels=&quot;updated_labels.csv&quot;,</span>
+<span class="go">            update_hyperparameters=True, max_depth=10, n_estimators=200)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">result</span> <span class="o">=</span> <span class="n">tool</span><span class="o">.</span><span class="n">_result_df</span><span class="p">[</span><span class="s2">&quot;hf_Random_Forest_Classifier&quot;</span><span class="p">]</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">print</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">head</span><span class="p">())</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.impute_missing_values">
+<span class="sig-name descname"><span class="pre">impute_missing_values</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">dataframe</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'knn'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">constant_values</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">dict</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">{'distanceToWatercourse':</span> <span class="pre">80,</span> <span class="pre">'elevation':</span> <span class="pre">60.0,</span> <span class="pre">'localAuthority':</span> <span class="pre">nan,</span> <span class="pre">'nearestWatercourse':</span> <span class="pre">'',</span> <span class="pre">'soilType':</span> <span class="pre">'Unsurveyed/Urban'}</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="headerlink" href="#flood_tool.Tool.impute_missing_values" title="Link to this definition">¶</a></dt>
+<dd><p>Impute missing values in a dataframe.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>dataframe</strong> (<em>pandas.DataFrame</em>) – DataFrame (in the format of the unlabelled postcode data)
+potentially containing missing values as NaNs, or with missing
+columns.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – <p>Method to use for imputation. Options include:
+- ‘mean’, to use the mean for the labelled dataset
+- ‘constant’, to use a constant value for imputation
+- ‘knn’ to use k-nearest neighbours imputation from the</p>
+<blockquote>
+<div><p>labelled dataset</p>
+</div></blockquote>
+</p></li>
+<li><p><strong>constant_values</strong> (<em>dict</em><em>, </em><em>optional</em>) – Dictionary containing constant values to
+use for imputation in the format {column_name: value}.
+Only used if method is ‘constant’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DataFrame with missing values imputed.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tool</span> <span class="o">=</span> <span class="n">Tool</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">missing</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">_example_dir</span><span class="p">,</span> <span class="s1">&#39;postcodes_missing_data.csv&#39;</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">read_csv</span><span class="p">(</span><span class="n">missing</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">tool</span><span class="o">.</span><span class="n">impute_missing_values</span><span class="p">(</span><span class="n">data</span><span class="p">)</span>  
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.lookup_easting_northing">
+<span class="sig-name descname"><span class="pre">lookup_easting_northing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcodes:</span> <span class="pre">~collections.abc.Sequence</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype:</span> <span class="pre">~numpy.dtype</span> <span class="pre">=</span> <span class="pre">&lt;class</span> <span class="pre">'numpy.float64'&gt;</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="headerlink" href="#flood_tool.Tool.lookup_easting_northing" title="Link to this definition">¶</a></dt>
+<dd><p>Get a dataframe of OS eastings and northings from a sequence of
+input postcodes in the labelled or unlabelled datasets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postcodes</strong> (<em>sequence</em><em> of </em><em>strs</em>) – Sequence of postcodes.</p></li>
+<li><p><strong>dtype</strong> (<em>numpy.dtype</em><em>, </em><em>optional</em>) – Data type of the easting and northing columns.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DataFrame containing columns of ‘easthing’ and ‘northing’,
+indexed by the input postcodes. Invalid postcodes (i.e. those
+not in the available postcodes file) return as NaN.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tool</span> <span class="o">=</span> <span class="n">Tool</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span> <span class="o">=</span> <span class="n">tool</span><span class="o">.</span><span class="n">lookup_easting_northing</span><span class="p">([</span><span class="s1">&#39;RH16 2QE&#39;</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span>  
+<span class="go">           easting  northing</span>
+<span class="go">RH16 2QE  535295.0  123643.0</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span> <span class="o">=</span> <span class="n">tool</span><span class="o">.</span><span class="n">lookup_easting_northing</span><span class="p">([</span><span class="s1">&#39;RH16 2QE&#39;</span><span class="p">,</span> <span class="s1">&#39;AB1 2PQ&#39;</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span>  
+<span class="go">           easting  northing</span>
+<span class="go">RH16 2QE  535295.0  123643.0</span>
+<span class="go">AB1 2PQ        NaN       NaN</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.lookup_lat_long">
+<span class="sig-name descname"><span class="pre">lookup_lat_long</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcodes:</span> <span class="pre">~collections.abc.Sequence</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype:</span> <span class="pre">~numpy.dtype</span> <span class="pre">=</span> <span class="pre">&lt;class</span> <span class="pre">'numpy.float64'&gt;</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="headerlink" href="#flood_tool.Tool.lookup_lat_long" title="Link to this definition">¶</a></dt>
+<dd><p>Get a Pandas dataframe containing GPS latitude and longitude
+information for a sequence of postcodes in the labelled or
+unlabelled datasets.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postcodes</strong> (<em>sequence</em><em> of </em><em>strs</em>) – Sequence of postcodes.</p></li>
+<li><p><strong>dtype</strong> (<em>numpy.dtype</em><em>, </em><em>optional</em>) – Data type of the latitude and longitude columns.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DataFrame containing only WGS84 latitude and longitude pairs for
+the input postcodes. Missing/Invalid postcodes (i.e. those not in
+the input unlabelled postcodes file) return as NaNs in the latitude
+and longitude columns.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tool</span> <span class="o">=</span> <span class="n">Tool</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">tool</span><span class="o">.</span><span class="n">lookup_lat_long</span><span class="p">([</span><span class="s1">&#39;M34 7QL&#39;</span><span class="p">])</span> 
+<span class="go">        latitude  longitude</span>
+<span class="go">postcode</span>
+<span class="go">M34 7QL  53.4461    -2.0997</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.lookup_postcode">
+<span class="sig-name descname"><span class="pre">lookup_postcode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">eastings:</span> <span class="pre">~collections.abc.Sequence[float],</span> <span class="pre">northings:</span> <span class="pre">~collections.abc.Sequence[float],</span> <span class="pre">dtype:</span> <span class="pre">~numpy.dtype</span> <span class="pre">=</span> <span class="pre">&lt;class</span> <span class="pre">'numpy.float64'&gt;</span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.lookup_postcode" title="Link to this definition">¶</a></dt>
+<dd><p>Get postcodes corresponding to sequences of OS eastings and northings.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>eastings</strong> (<em>Sequence</em><em>[</em><em>float</em><em>]</em>) – Sequence of easting values.</p></li>
+<li><p><strong>northings</strong> (<em>Sequence</em><em>[</em><em>float</em><em>]</em>) – Sequence of northing values.</p></li>
+<li><p><strong>dtype</strong> (<em>numpy.dtype</em><em>, </em><em>optional</em>) – Data type of the easting and northing columns.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Series containing postcodes indexed by the input coordinates.
+Invalid coordinates (i.e., those not in the available postcodes
+file) return as NaN.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">tool</span> <span class="o">=</span> <span class="n">Tool</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span> <span class="o">=</span> <span class="n">tool</span><span class="o">.</span><span class="n">lookup_postcode</span><span class="p">([</span><span class="mi">535295</span><span class="p">,</span> <span class="mi">400000</span><span class="p">],</span> <span class="p">[</span><span class="mi">123643</span><span class="p">,</span> <span class="mi">800000</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span>  
+<span class="go">0    RH16 2QE</span>
+<span class="go">1    AB12 3CD</span>
+<span class="go">dtype: object</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span> <span class="o">=</span> <span class="n">tool</span><span class="o">.</span><span class="n">lookup_postcode</span><span class="p">([</span><span class="mi">535295</span><span class="p">,</span> <span class="mi">999999</span><span class="p">],</span> <span class="p">[</span><span class="mi">123643</span><span class="p">,</span> <span class="mi">999999</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">results</span>  
+<span class="go">0    RH16 2QE</span>
+<span class="go">1         NaN</span>
+<span class="go">dtype: object</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.predict_flood_class_from_OSGB36_location">
+<span class="sig-name descname"><span class="pre">predict_flood_class_from_OSGB36_location</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eastings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">northings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'all_zero_risk'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.predict_flood_class_from_OSGB36_location" title="Link to this definition">¶</a></dt>
+<dd><p>Predict flood probability classification for a collection of locations.</p>
+<p>This method generates flood risk classification predictions for a given
+set of geographic coordinates specified as eastings and northings on the
+Ordnance Survey National Grid (OSGB36) datum. If the method is ‘all_zero_risk’,
+it assigns a default classification to all locations. For trained models,
+it retrieves predictions based on the nearest neighbor in the result dataset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>eastings</strong> (<em>sequence</em><em> of </em><em>float</em>) – Sequence of OSGB36 easting coordinates.</p></li>
+<li><p><strong>northings</strong> (<em>sequence</em><em> of </em><em>float</em>) – Sequence of OSGB36 northing coordinates.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – The classification method to use. Must be a key in the
+<cite>flood_class_from_location_methods</cite> dictionary or ‘all_zero_risk’.
+Default is ‘all_zero_risk’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series of flood risk classification labels indexed by location tuples
+in the form <cite>(easting, northing)</cite>. For locations where predictions are
+not available, <cite>NaN</cite> is returned.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If the specified method is not trained or not found in <cite>self._trained_models</cite>.</p></li>
+<li><p><strong>ValueError</strong> – If the result DataFrame for the specified method is missing or does not
+    contain the required columns (‘easting’, ‘northing’, target_column).</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>If the method is ‘all_zero_risk’, the function assigns a default classification</p></li>
+</ul>
+<p>of 1 to all locations.
+- For trained models, the function uses a KDTree for nearest neighbor search
+to match the input locations with the result dataset.
+- The returned predictions are indexed by the input <cite>(easting, northing)</cite> tuples.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.predict_flood_class_from_WGS84_locations">
+<span class="sig-name descname"><span class="pre">predict_flood_class_from_WGS84_locations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">longitudes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">latitudes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'all_zero_risk'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.predict_flood_class_from_WGS84_locations" title="Link to this definition">¶</a></dt>
+<dd><p>Predict flood probability classification for a collection of WGS84 locations.</p>
+<p>This method generates flood risk classification predictions for a given
+set of geographic coordinates specified as WGS84 longitudes and latitudes.
+If the method is ‘all_zero_risk’, it assigns a default classification to
+all locations. For trained models, it first converts WGS84 coordinates
+to OSGB36 coordinates and then retrieves predictions based on the transformed
+coordinates.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>longitudes</strong> (<em>sequence</em><em> of </em><em>float</em>) – A sequence of WGS84 longitude coordinates.</p></li>
+<li><p><strong>latitudes</strong> (<em>sequence</em><em> of </em><em>float</em>) – A sequence of WGS84 latitude coordinates.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – The classification method to use. Must be a key in the
+<cite>flood_class_from_location_methods</cite> dictionary or ‘all_zero_risk’.
+Default is ‘all_zero_risk’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series of flood risk classification labels multi-indexed by location
+tuples in the form <cite>(longitude, latitude)</cite>. For locations where predictions
+are not available, <cite>NaN</cite> is returned.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If the specified method is not trained or not found in <cite>self._trained_models</cite>.</p></li>
+<li><p><strong>ValueError</strong> – If the transformation from WGS84 to OSGB36 coordinates fails or produces
+    invalid results.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>If the method is ‘all_zero_risk’, the function assigns a default classification</p></li>
+</ul>
+<p>of 1 to all locations.
+- For trained models, WGS84 coordinates are first transformed to OSGB36
+coordinates using the <cite>get_easting_northing_from_gps_lat_long</cite> function.
+- Predictions are generated using the OSGB36 coordinates and the method
+<cite>predict_flood_class_from_OSGB36_location</cite>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.predict_flood_class_from_postcode">
+<span class="sig-name descname"><span class="pre">predict_flood_class_from_postcode</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'all_zero_risk'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.predict_flood_class_from_postcode" title="Link to this definition">¶</a></dt>
+<dd><p>Predict flood probability classification for a collection of postcodes.</p>
+<p>This method generates predictions of flood risk classifications for a given
+list of postcode units, using the specified classification method. If the
+method is ‘all_zero_risk’, the function assigns a default classification to
+all postcodes. For trained models, it retrieves predictions from the results
+stored in <cite>self._result_df</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postcodes</strong> (<em>sequence</em><em> of </em><em>str</em>) – A sequence (e.g., list or array) of postcode units to generate predictions for.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – The classification method to use. Must be a key in the
+<cite>flood_class_from_postcode_methods</cite> dictionary or ‘all_zero_risk’.
+Default is ‘all_zero_risk’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series of flood risk classification labels indexed by the provided
+postcodes. For postcodes not present in the trained model’s result data,
+the method assigns <cite>NaN</cite> as the value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If the specified method is not trained or not found in <cite>self._trained_models</cite>.</p></li>
+<li><p><strong>ValueError</strong> – If the result DataFrame for the specified method is missing or if the
+    target column for predictions is not present in the result DataFrame.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>If ‘all_zero_risk’ is specified as the method, the function assigns a</p></li>
+</ul>
+<p>default classification of 1 to all postcodes.
+- For trained models, the function retrieves predictions from
+<cite>self._result_df</cite> based on the specified method.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.predict_historic_flooding">
+<span class="sig-name descname"><span class="pre">predict_historic_flooding</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'all_false'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.predict_historic_flooding" title="Link to this definition">¶</a></dt>
+<dd><p>Predict whether a collection of postcodes has experienced historic flooding.</p>
+<p>This method generates predictions indicating whether a given list of postcodes
+has historically experienced flooding. If the method is ‘all_false’, it assigns
+<cite>False</cite> to all postcodes. For trained classification models, it retrieves predictions
+from the results stored in <cite>self._result_df</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postcodes</strong> (<em>sequence</em><em> of </em><em>str</em>) – A sequence (e.g., list or array) of postcode units to generate predictions for.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – The classification method to use. Must be a key in the
+<cite>historic_flooding_methods</cite> dictionary or ‘all_false’.
+Default is ‘all_false’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series indicating whether each postcode has experienced historic flooding,
+indexed by the postcodes. Missing postcodes are assigned <cite>NaN</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If the specified method is not trained or not found in <cite>self._trained_models</cite>.</p></li>
+<li><p><strong>ValueError</strong> – If the result DataFrame for the specified method is missing or does not
+    contain the required target column.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>If the method is ‘all_false’, the function assigns <cite>False</cite> to all postcodes.</p></li>
+<li><p>For trained models, the function retrieves predictions based on the specified method.</p></li>
+<li><p>Predictions for postcodes not present in the result dataset are filled with <cite>NaN</cite>.</p></li>
+</ul>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.predict_local_authority">
+<span class="sig-name descname"><span class="pre">predict_local_authority</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">eastings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">northings</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">float</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'all_nan'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.predict_local_authority" title="Link to this definition">¶</a></dt>
+<dd><p>Predict local authorities for a sequence of OSGB36 locations.</p>
+<p>This method generates predictions for the local authorities associated with
+a given set of OSGB36 coordinates (eastings and northings). If the method is
+‘all_nan’, it assigns <cite>NaN</cite> to all input locations. For trained models, it
+retrieves predictions based on the nearest neighbor in the result dataset.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>eastings</strong> (<em>sequence</em><em> of </em><em>float</em>) – A sequence of OSGB36 easting coordinates.</p></li>
+<li><p><strong>northings</strong> (<em>sequence</em><em> of </em><em>float</em>) – A sequence of OSGB36 northing coordinates.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – The classification method to use. Must be a key in the
+<cite>local_authority_methods</cite> dictionary or ‘all_nan’.
+Default is ‘all_nan’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series of predicted local authorities for the input locations, indexed
+by multi-index tuples in the form <cite>(easting, northing)</cite>.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If the specified method is not trained or not found in <cite>self._trained_models</cite>.</p></li>
+<li><p><strong>ValueError</strong> – If the result DataFrame for the specified method is missing or does not
+    contain the required columns (‘easting’, ‘northing’, ‘localAuthority’).</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>If the method is ‘all_nan’, the function assigns <cite>NaN</cite> to all locations.</p></li>
+<li><p>For trained models, the method uses a KDTree for nearest neighbor search</p></li>
+</ul>
+<p>to find the closest location in the result dataset and retrieve predictions.
+- The returned predictions are indexed by the input <cite>(easting, northing)</cite> tuples.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="flood_tool.Tool.predict_median_house_price">
+<span class="sig-name descname"><span class="pre">predict_median_house_price</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcodes</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">method</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'all_england_median'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.Tool.predict_median_house_price" title="Link to this definition">¶</a></dt>
+<dd><p>Predict median house prices for a collection of postcodes.</p>
+<p>This method generates estimates of median house prices for the given
+postcodes using the specified regression method. If the method is
+‘all_england_median’, the function assigns the median house price
+from the entire dataset to all postcodes. For trained regression models,
+it retrieves predictions from the results stored in <cite>self._result_df</cite>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>postcodes</strong> (<em>sequence</em><em> of </em><em>str</em>) – A sequence (e.g., list or array) of postcode units to generate predictions for.</p></li>
+<li><p><strong>method</strong> (<em>str</em><em>, </em><em>optional</em>) – The regression method to use. Must be a key in the
+<cite>house_price_methods</cite> dictionary or ‘all_england_median’.
+Default is ‘all_england_median’.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>A Series of median house price estimates indexed by postcodes.
+For postcodes not present in the trained model’s result data,
+the method assigns <cite>NaN</cite> as the value.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+<dt class="field-even">Raises<span class="colon">:</span></dt>
+<dd class="field-even"><ul class="simple">
+<li><p><strong>RuntimeError</strong> – If the specified method is not trained or not found in <cite>self._trained_models</cite>.</p></li>
+<li><p><strong>ValueError</strong> – If the result DataFrame for the specified method is missing or does
+    not contain the required target column.</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Notes</p>
+<ul class="simple">
+<li><p>If the method is ‘all_england_median’, the function assigns the median</p></li>
+</ul>
+<p>house price from the labeled dataset to all postcodes.
+- For trained models, predictions are retrieved based on the specified method.
+- If the model specified by <cite>method</cite> is not trained, the function
+automatically calls <cite>self.fit()</cite> to train the model.</p>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.dms2rad">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">dms2rad</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">deg</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">min</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">sec</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.dms2rad" title="Link to this definition">¶</a></dt>
+<dd><p>Convert degrees, minutes, seconds to radians.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>deg</strong> (<em>array_like</em>) – Angle in degrees.</p></li>
+<li><p><strong>min</strong> (<em>array_like</em>) – (optional) Angle component in minutes.</p></li>
+<li><p><strong>sec</strong> (<em>array_like</em>) – (optional) Angle component in seconds.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Angle in radians.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.euclidean_distance">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">euclidean_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">easting1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">northing1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">easting2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">northing2</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.euclidean_distance" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the Euclidean distance points.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>easting1</strong> (<em>array_like</em><em> or </em><em>float</em>) – Easting of the first point.</p></li>
+<li><p><strong>northing1</strong> (<em>array_like</em><em> or </em><em>float</em>) – Northing of the first point.</p></li>
+<li><p><strong>easting2</strong> (<em>array_like</em><em> or </em><em>float</em>) – Easting of the second point.</p></li>
+<li><p><strong>northing2</strong> (<em>array_like</em><em> or </em><em>float</em>) – Northing of the second point.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Distance between the two points in metres. Shape is the
+broadcast shape of the input arrays.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_easting_northing_from_gps_lat_long">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_easting_northing_from_gps_lat_long</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">phi</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lam</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rads=False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype=&lt;class</span> <span class="pre">'numpy.float64'&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.get_easting_northing_from_gps_lat_long" title="Link to this definition">¶</a></dt>
+<dd><p>Get OSGB36 easting/northing from GPS latitude and longitude pairs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>phi</strong> (<em>float/arraylike</em>) – GPS (i.e. WGS84 datum) latitude value(s)</p></li>
+<li><p><strong>lam</strong> (<em>float/arraylike</em>) – GPS (i.e. WGS84 datum) longitude value(s).</p></li>
+<li><p><strong>rads</strong> (<em>bool</em><em> (</em><em>optional</em><em>)</em>) – If true, specifies input is is radians, otherwise
+degrees are assumed.</p></li>
+<li><p><strong>dtype</strong> (<em>numpy.dtype</em><em> (</em><em>optional</em><em>)</em>) – Data type of output arrays.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><em>numpy.ndarray</em> – Easting values (in m)</p></li>
+<li><p><em>numpy.ndarray</em> – Northing values (in m)</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">get_easting_northing_from_gps_lat_long</span><span class="p">([</span><span class="mf">55.5</span><span class="p">],</span> <span class="p">[</span><span class="o">-</span><span class="mf">1.54</span><span class="p">],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">int</span><span class="p">)</span>
+<span class="go">(array([429157]), array([623009]))</span>
+</pre></div>
+</div>
+<p class="rubric">References</p>
+<p>Based on the formulas in ‘A guide to coordinate systems in Great Britain’.
+See also <a class="reference external" href="https://webapps.bgs.ac.uk/data/webservices/convertForm.cfm">https://webapps.bgs.ac.uk/data/webservices/convertForm.cfm</a></p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_gps_lat_long_from_easting_northing">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_gps_lat_long_from_easting_northing</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">east</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">north</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rads=False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dms=False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dtype=&lt;class</span> <span class="pre">'numpy.float64'&gt;</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.get_gps_lat_long_from_easting_northing" title="Link to this definition">¶</a></dt>
+<dd><p>Get OSGB36 easting/northing from GPS latitude and
+longitude pairs.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>east</strong> (<em>float/arraylike</em>) – OSGB36 easting value(s) (in m).</p></li>
+<li><p><strong>north</strong> (<em>float/arrayling</em>) – OSGB36 easting value(s) (in m).</p></li>
+<li><p><strong>rads</strong> (<em>bool</em><em> (</em><em>optional</em><em>)</em>) – If true, specifies ouput is is radians.</p></li>
+<li><p><strong>dms</strong> (<em>bool</em><em> (</em><em>optional</em><em>)</em>) – If true, output is in degrees/minutes/seconds. Incompatible
+with rads option.</p></li>
+<li><p><strong>dtype</strong> (<em>numpy.dtype</em><em> (</em><em>optional</em><em>)</em>) – Data type of output arrays.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p><ul class="simple">
+<li><p><em>numpy.ndarray</em> – GPS (i.e. WGS84 datum) latitude value(s).</p></li>
+<li><p><em>numpy.ndarray</em> – GPS (i.e. WGS84 datum) longitude value(s).</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">from</span> <span class="nn">numpy</span> <span class="kn">import</span> <span class="n">isclose</span><span class="p">,</span> <span class="n">array</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">lat</span><span class="p">,</span> <span class="n">long</span> <span class="o">=</span> <span class="n">get_gps_lat_long_from_easting_northing</span><span class="p">([</span><span class="mi">429157</span><span class="p">],</span> <span class="p">[</span><span class="mi">623009</span><span class="p">])</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">isclose</span><span class="p">(</span><span class="n">lat</span><span class="p">,</span> <span class="n">array</span><span class="p">([</span><span class="mf">55.5</span><span class="p">]))</span><span class="o">.</span><span class="n">all</span><span class="p">())</span>
+<span class="go">True</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="nb">bool</span><span class="p">(</span><span class="n">isclose</span><span class="p">(</span><span class="n">long</span><span class="p">,</span> <span class="n">array</span><span class="p">([</span><span class="o">-</span><span class="mf">1.54</span><span class="p">]))</span><span class="o">.</span><span class="n">all</span><span class="p">())</span>
+<span class="go">True</span>
+</pre></div>
+</div>
+<p class="rubric">References</p>
+<p>Based on the formulas in ‘A guide to coordinate systems in Great Britain’.
+See also <a class="reference external" href="https://webapps.bgs.ac.uk/data/webservices/convertForm.cfm">https://webapps.bgs.ac.uk/data/webservices/convertForm.cfm</a></p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_latest_rainfall_readings">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_latest_rainfall_readings</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="headerlink" href="#flood_tool.get_latest_rainfall_readings" title="Link to this definition">¶</a></dt>
+<dd><p>Return last readings for all rainfall stations via live API.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">get_latest_rainfall_readings</span><span class="p">()</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_live_station_data">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_live_station_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station_reference</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="headerlink" href="#flood_tool.get_live_station_data" title="Link to this definition">¶</a></dt>
+<dd><p>Return recent readings for a specified recording station from live API.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>station_reference</strong> – station_reference to return.</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">get_live_station_data</span><span class="p">(</span><span class="s1">&#39;0184TH&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_live_weather_data">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_live_weather_data</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">float</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">current</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">['temperature_2m',</span> <span class="pre">'rain']</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hourly</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">['temperature_2m',</span> <span class="pre">'relative_humidity_2m',</span> <span class="pre">'rain']</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">DataFrame</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">DataFrame</span><span class="p"><span class="pre">]</span></span></span></span><a class="headerlink" href="#flood_tool.get_live_weather_data" title="Link to this definition">¶</a></dt>
+<dd><p>Return current and forecast weather data for a specified location
+from live weather forecasting API.</p>
+<p>Uses the Open-Meteo API.</p>
+<p>See <a class="reference external" href="https://open-meteo.com/en/docs">https://open-meteo.com/en/docs</a> for full API documentation.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lat</strong> – Latitude of location</p></li>
+<li><p><strong>long</strong> – Longitude of location</p></li>
+</ul>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">live_data</span><span class="p">,</span> <span class="n">forecast</span> <span class="o">=</span> <span class="n">get_live_weather_data</span><span class="p">(</span><span class="mf">51.5</span><span class="p">,</span> <span class="o">-</span><span class="mf">0.1</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_rain_class">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_rain_class</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rainfall</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_mins</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">60</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.get_rain_class" title="Link to this definition">¶</a></dt>
+<dd><p>Helper function to get the classification for rainfall in a given timeperiod.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rainfall</strong> (<em>float</em>) – The total amount of rainfall in the period, in units of mm.</p></li>
+<li><p><strong>time_mins</strong> (<em>float</em>) – The time the rain measurement corresponds to, in minutes.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_station_data_from_csv">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_station_data_from_csv</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">station_reference</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Series</span></span></span><a class="headerlink" href="#flood_tool.get_station_data_from_csv" title="Link to this definition">¶</a></dt>
+<dd><p>Return readings for a specified recording station from .csv file.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>filename</strong> (<em>str</em>) – filename to read</p></li>
+<li><p><strong>station_reference</strong> (<em>str</em><em>, </em><em>optional</em>) – station_reference to return.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Series of data values</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.Series</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">data</span> <span class="o">=</span> <span class="n">get_station_data_from_csv</span><span class="p">(</span><span class="n">_wet_day_file</span><span class="p">,</span> <span class="s1">&#39;0184TH&#39;</span><span class="p">)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.get_stations">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">get_stations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">filename</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'/Users/hugoneely/Documents/Uni/Imperial/Assessments/ads-deluge-ure/flood_tool/resources/stations.csv'</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">DataFrame</span></span></span><a class="headerlink" href="#flood_tool.get_stations" title="Link to this definition">¶</a></dt>
+<dd><p>Return a DataFrame of the measurement stations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><p><strong>filename</strong> (<em>str</em><em>, </em><em>optional</em>) – filename to read</p>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>DataFrame of the measurement stations.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>pandas.DataFrame</p>
+</dd>
+</dl>
+<p class="rubric">Examples</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">stations</span> <span class="o">=</span> <span class="n">get_stations</span><span class="p">()</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">stations</span><span class="o">.</span><span class="n">stationReference</span><span class="o">.</span><span class="n">head</span><span class="p">(</span><span class="mi">5</span><span class="p">)</span> 
+<span class="go">0      000008</span>
+<span class="go">1      000028</span>
+<span class="go">2    000075TP</span>
+<span class="go">3    000076TP</span>
+<span class="go">4    000180TP</span>
+<span class="go">Name: stationReference, dtype: object</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.haversine_distance">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">haversine_distance</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">lat1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lat2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">long2</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">deg</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.haversine_distance" title="Link to this definition">¶</a></dt>
+<dd><p>Calculate the Haversine distance between points.</p>
+<p>This implementation uses a spherical Earth approximation
+using the mean radius of the Earth, which is 6371009 metres.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>lat1</strong> (<em>array_like</em><em> or </em><em>float</em>) – Latitude of the first point.</p></li>
+<li><p><strong>long1</strong> (<em>array_like</em><em> or </em><em>float</em>) – Longitude of the first point.</p></li>
+<li><p><strong>lat2</strong> (<em>array_like</em><em> or </em><em>float</em>) – Latitude of the second point.</p></li>
+<li><p><strong>long2</strong> (<em>array_like</em><em> or </em><em>float</em>) – Longitude of the second point.</p></li>
+<li><p><strong>deg</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, input latitudes and longitudes are in degrees.
+If False, input latitudes and longitudes are in radians.</p></li>
+<li><p><strong>dms</strong> (<em>bool</em><em>, </em><em>optional</em>) – If True, input latitudes and longitudes are in degrees/minutes/seconds.
+If False, input latitudes and longitudes are in decimal degrees.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Distance between the two points in metres. Shape is the
+broadcast shape of the input arrays.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.plot_flooding_histogram">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">plot_flooding_histogram</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">df</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">local_authority</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.plot_flooding_histogram" title="Link to this definition">¶</a></dt>
+<dd><p>Plot a histogram of flooding events for a specific local authority.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>df</strong> (<em>pandas DataFrame</em>) – The DataFrame containing flooding data.</p></li>
+<li><p><strong>local_authority</strong> (<em>str</em>) – The name of the local authority to filter by.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.plot_postcode_density">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">plot_postcode_density</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">postcode_file</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'/Users/hugoneely/Documents/Uni/Imperial/Assessments/ads-deluge-ure/flood_tool/resources/postcodes_labelled.csv'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">['easting',</span> <span class="pre">'northing']</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'cividis'</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.plot_postcode_density" title="Link to this definition">¶</a></dt>
+<dd><p>Plot a postcode density map from a postcode file.</p>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.plot_rainfall_rate">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">plot_rainfall_rate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">weather_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hour</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">date</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolution</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'high'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marker_symbol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'x'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">750</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">750</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.plot_rainfall_rate" title="Link to this definition">¶</a></dt>
+<dd><p>Plot the rate of rainfall measured at stations over a given hour,
+on a given day. If no day and hour are provided, the first
+available one will be used.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>weather_data</strong> (<em>pandas DataFrame</em>) – The data to be plot, in the format output by
+<cite>flood_tool.live.get_latest_rainfall_readings</cite></p></li>
+<li><p><strong>hour</strong> (<em>int</em><em> (</em><em>optional</em><em>)</em>) – The hour of data to plot (int ranging from 0 to 23). If not specified,
+will default to the first hour available in the first day available.</p></li>
+<li><p><strong>date</strong> (<em>datetime.datetime object</em><em>, or </em><em>string equivalent</em><em> (</em><em>optional</em><em>)</em><em>)</em>) – The date in the data to plot. If not specified, will default
+to the first day available in the provided data.</p></li>
+<li><p><strong>resolution</strong> (<em>str</em><em> (</em><em>optional</em><em>)</em>) – Resolution of the maps coastline. Either <cite>high</cite> or <cite>low</cite>.</p></li>
+<li><p><strong>width</strong> (<em>int</em><em> (</em><em>optional</em><em>)</em>) – width of the returned plot in pixels</p></li>
+<li><p><strong>height</strong> (<em>int</em><em> (</em><em>optional</em><em>)</em>) – height of the returned plot in pixels</p></li>
+<li><p><strong>return</strong> (<em>bool</em><em> (</em><em>optional</em><em>)</em>) – if True, will return the created figure. Otherwise the figure
+will be displayed inplace.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The created map. Only returned if <a href="#id1"><span class="problematic" id="id2">return_</span></a> is True.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>plotly Figure (optional)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.plot_risk_map">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">plot_risk_map</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">risk_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rain_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rain_plot_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'max'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">river_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">river_plot_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'high'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tidal_data</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">DataFrame</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tidal_plot_type</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'mean'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">coordinates</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Sequence</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">['easting',</span> <span class="pre">'northing']</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">risk_col</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">'riskLabel'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dx</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cmap</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'YlOrRd'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">figsize</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">(8,</span> <span class="pre">8)</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.plot_risk_map" title="Link to this definition">¶</a></dt>
+<dd><p>Plot a heatmap of a given risk variable. Optionally, also plot given rainfall, river level,
+and/or sea level data. Note while all types of data can be plot on one figure, this behaviour
+is not recommended as the large number of stations mean plots become quickly crowded.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>risk_data</strong> (<em>pandas DataFrame</em>) – DataFrame containing the data to be plot. Must contain the columns specified in <cite>coordinates</cite> and <cite>risk_col</cite></p></li>
+<li><p><strong>rain_data</strong> (<em>pandas DataFrame</em><em> (</em><em>optional</em><em>)</em>) – Dataframe containing rainfall data to be plot on the same axis. Data must be associated with
+Environment Agency rainfall stations and contain a <cite>stationReference</cite> column. Note rain data
+will not be indexed by time - all provided data will be plot. To plot rates,
+see <cite>flood_tool.plot_rainfall_rate</cite>.</p></li>
+<li><p><strong>rain_plot_type</strong> (<em>str</em><em> (</em><em>optional</em><em>)</em>) – The type of aggregation to use on rain data, e.g. <cite>max</cite>, <cite>min</cite>, <cite>mean</cite>. Passed to
+DataFrame.agg(). Only has an effect if <cite>rain_data</cite> is provided.</p></li>
+<li><p><strong>river_data</strong> (<em>pandas DataFrame</em><em> (</em><em>optional</em><em>)</em>) – Dataframe containing river level data to be plot on the same axis. Data must be associated with
+Environment Agency river stations and contain a <cite>stationReference</cite> column. The data will be plot as a scatter
+plot, with the size of the marker given by the number of measurements above the station’s
+<cite>typicalRangeHigh</cite> or below the station’s <cite>typicalRangeLow</cite>, depending upon the value of <cite>river_plot_type</cite></p></li>
+<li><p><strong>river_plot_type</strong> (<em>str</em><em> (</em><em>optional</em><em>)</em>) – The type of river data to plot. One of <cite>high</cite> or <cite>low</cite>. <cite>high</cite> will map the size of the marker to
+the number of measurements above a station’s <cite>typicalRangeHigh</cite> in the given dataset.
+<cite>low</cite> maps size to the number of measurements below <cite>typicalRangeLow</cite></p></li>
+<li><p><strong>tidal_data</strong> (<em>pandas DataFrame</em><em> (</em><em>optional</em><em>)</em>) – Dataframe containing sea level data to be plot on the same axis as risk. Data must be associated with
+Environment Agency tidal stations and contain a <cite>stationReference</cite> column. The data will be plot as a scatter
+plot, with the size of the marker given by the displacement.</p></li>
+<li><p><strong>tidal_plot_type</strong> (<em>str</em><em> (</em><em>optional</em><em>)</em>) – The type of aggregation to use on tidal data, e.g. <cite>max</cite>, <cite>min</cite>, <cite>mean</cite>. Passed to
+DataFrame.agg(). Only has an effect if <cite>tidal_data</cite> is provided.</p></li>
+<li><p><strong>coordinates</strong> (<em>Squence</em><em> of </em><em>strs</em><em> (</em><em>optional</em><em>)</em>) – Sequence of columns in <cite>risk_data</cite> to use as the <cite>x</cite> and <cite>y</cite> coordinates of the plot. <cite>x = coordinates[0]</cite>, <cite>y = coordinates[1]</cite></p></li>
+<li><p><strong>risk_col</strong> (<em>str</em><em> (</em><em>optional</em><em>)</em>) – The column in <cite>risk_data</cite> containing data to be mapped to the colors of the plot.</p></li>
+<li><p><strong>dx</strong> (<em>float</em><em> (</em><em>optional</em><em>)</em>) – The size of a pixel on the grid, in units of the given coordinates. Smaller <cite>dx</cite> will take longer to run.</p></li>
+<li><p><strong>cmap</strong> (<em>str</em><em> or </em><em>pyplot Colormap</em><em> (</em><em>optional</em><em>)</em>) – The colormap to use in the plot.</p></li>
+<li><p><strong>figsize</strong> (<em>tuple</em><em> of </em><em>floats</em>) – Dimensions of the pyplot figure to draw the figure on. Given in the form <cite>(width, height)</cite>.</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.plot_stations">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">plot_stations</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">station_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">''</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">resolution</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'high'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">marker_symbol</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'x'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">750</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">750</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.plot_stations" title="Link to this definition">¶</a></dt>
+<dd><p>Plot the locations of flood monitoring stations.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>resolution</strong> (<em>str</em><em> (</em><em>optional</em><em>)</em>) – Resolution of the maps coastline. Either <cite>high</cite> or <cite>low</cite>.</p></li>
+<li><p><strong>width</strong> (<em>int</em><em> (</em><em>optional</em><em>)</em>) – width of the returned plot in pixels</p></li>
+<li><p><strong>height</strong> (<em>int</em><em> (</em><em>optional</em><em>)</em>) – height of the returned plot in pixels</p></li>
+<li><p><strong>return</strong> (<em>bool</em><em> (</em><em>optional</em><em>)</em>) – if True, will return the created figure. Otherwise the figure
+will be displayed inplace.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The created map. Only returned if <a href="#id3"><span class="problematic" id="id4">return_</span></a> is True.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>plotly Figure (optional)</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.rad2dms">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">rad2dms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">rad</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">dms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.rad2dms" title="Link to this definition">¶</a></dt>
+<dd><p>Convert radians to degrees or degrees, minutes, seconds.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>rad</strong> (<em>array_like</em>) – Angle in radians.</p></li>
+<li><p><strong>dms</strong> (<em>bool</em>) – Use degrees, minutes, seconds format. If False, use decimal degrees.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>Angle in degrees, minutes, seconds or decimal degrees.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>numpy.ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="flood_tool.variable_heatmap">
+<span class="sig-prename descclassname"><span class="pre">flood_tool.</span></span><span class="sig-name descname"><span class="pre">variable_heatmap</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">variable</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">radius</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">map_style</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'basic'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">width</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1000</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">height</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">750</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#flood_tool.variable_heatmap" title="Link to this definition">¶</a></dt>
+<dd><p>Plots a plotly express heatmap of the given variable, using the data provided in data.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>data</strong> (<em>pd.DataFrame</em>) – DataFrame containing the location data to be plot, alongside
+the target variable. Must contain <cite>latitude</cite> and <cite>longitude</cite>.
+If <cite>latitude</cite> and <cite>longitude</cite> columns are not present, but
+<cite>postcode</cite> is, the function will attempt to lookup the
+latitiudes and longitudes of the given postcodes in its known
+database.</p></li>
+<li><p><strong>variable</strong> (<em>str</em>) – The variable to be plot on the heatmap. Must be a column in
+DataFrame <cite>data</cite> containing numerical data.</p></li>
+<li><p><strong>radius</strong> (<em>float</em><em> (</em><em>optional</em><em>)</em>) – The radius of the density map points</p></li>
+<li><p><strong>map_style</strong> (<em>string</em><em> (</em><em>optional</em><em>)</em>) – The style of map to plot.</p></li>
+<li><p><strong>width</strong> (<em>int</em><em> (</em><em>optional</em><em>)</em>) – width of the returned plot in pixels</p></li>
+<li><p><strong>height</strong> (<em>int</em><em> (</em><em>optional</em><em>)</em>) – height of the returned plot in pixels</p></li>
+<li><p><strong>return</strong> (<em>bool</em><em> (</em><em>optional</em><em>)</em>) – if True, will return the created figure. Otherwise the figure
+will be displayed inplace.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Returns<span class="colon">:</span></dt>
+<dd class="field-even"><p>The created heatmap. Only returned if <a href="#id5"><span class="problematic" id="id6">return_</span></a> = True.</p>
+</dd>
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>plotly Figure (optional)</p>
+</dd>
+</dl>
+</dd></dl>
+
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+        <div class="sphinxsidebarwrapper">
+<h1 class="logo"><a href="#">Flood Tool</a></h1>
+
+
+
+
+
+
+
+
+<h3>Navigation</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="data_formats.html">Data Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="models.html">Regression and Classification models</a></li>
+<li class="toctree-l1"><a class="reference internal" href="coordinates.html">Distance Measuring &amp; Geodetic Transformations</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html">Flood Data Visualization</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html#rainfall-and-station-mapping">Rainfall and Station Mapping</a></li>
+<li class="toctree-l1"><a class="reference internal" href="visualization.html#interactive-visualizations">Interactive Visualizations</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="#">Documentation overview</a><ul>
+      <li>Next: <a href="data_formats.html" title="next chapter">Data Formats</a></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">Quick search</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+
+
+
+
+
+
+
+
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 7.3.7</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 0.7.16</a>
+      
+      |
+      <a href="_sources/index.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
