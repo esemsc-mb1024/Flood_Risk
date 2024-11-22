@@ -39,7 +39,7 @@ This model uses the Random Forest algorithm to classify historic flooding data i
 XGB Classifier
 ------------------
 
-This model is also suitable to handel imbalanced data. This model performs well, but the f1 score is a little bit lower than random forest classifier.
+This model is also suitable to handle imbalanced data. This model performs well, but the f1 score is a little bit lower than random forest classifier.
 
 
 House Price Prediction Models

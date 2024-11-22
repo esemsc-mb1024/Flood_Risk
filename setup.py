@@ -14,8 +14,12 @@ setup(
         "pandas",
         "scikit-learn",
         "scipy",
+        "xgboost",
         "plotly",
         "xgboost",
-        "ipywidgets"
+        "ipywidgets",
+        "pytest",
+        "pytest-cov",
+        "pytest-cov"
     ],
 )

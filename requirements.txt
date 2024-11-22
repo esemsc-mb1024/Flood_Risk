@@ -5,18 +5,12 @@ numpy
 pandas
 scikit-learn
 scipy
-plotly
 xgboost
+plotly
 ipywidgets
 # Packages needed for testing/scoring
 pytest
 pytest-cov
 pytest-timeout
-
-
-# visualisation (TODO: remove if unused)
-geopy
-geopandas
-plotly
 
 
