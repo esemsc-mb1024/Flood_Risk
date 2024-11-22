@@ -72,7 +72,6 @@ def plot_risk_map(risk_data:pd.DataFrame,
                   river_data:pd.DataFrame = None, river_plot_type:str = 'high',
                   tidal_data:pd.DataFrame = None, tidal_plot_type:str = 'mean',
                   coordinates:Sequence=['easting', 'northing'], risk_col:str = 'riskLabel',
-                  risk_col = 'riskLabel',
                   dx=1000, cmap = 'YlOrRd', figsize = (8,8)):
     '''
     Plot a heatmap of a given risk variable. Optionally, also plot given rainfall, river level,
