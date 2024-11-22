@@ -68,7 +68,7 @@ def plot_postcode_density(
 
 
 def plot_risk_map(risk_data:pd.DataFrame, 
-                  rain_data:pd.DataFrame = None, 
+                  rain_data:pd.DataFrame = None, rain_plot_type:str = 'max',
                   river_data:pd.DataFrame = None, river_plot_type:str = 'high',
                   tidal_data:pd.DataFrame = None, tidal_plot_type:str = 'mean',
                   coordinates:Sequence=['easting', 'northing'], risk_col:str = 'riskLabel',
@@ -89,12 +89,16 @@ def plot_risk_map(risk_data:pd.DataFrame,
         will not be indexed by time - all provided data will be plot. To plot rates, 
         see `flood_tool.plot_rainfall_rate`.
     
+    rain_plot_type: str (optional)
+        The type of aggregation to use on rain data, e.g. `max`, `min`, `mean`. Passed to
+        DataFrame.agg(). Only has an effect if `rain_data` is provided.
+    
     river_data : pandas DataFrame (optional)
         Dataframe containing river level data to be plot on the same axis. Data must be associated with 
         Environment Agency river stations and contain a `stationReference` column. The data will be plot as a scatter
         plot, with the size of the marker given by the number of measurements above the station's 
         `typicalRangeHigh` or below the station's `typicalRangeLow`, depending upon the value of `river_plot_type`
-    
+
     river_plot_type : str (optional)
         The type of river data to plot. One of `high` or `low`. `high` will map the size of the marker to 
         the number of measurements above a station's `typicalRangeHigh` in the given dataset. 
@@ -165,8 +169,14 @@ def plot_risk_map(risk_data:pd.DataFrame,
 
         # extract only rain data
         rain_data_wkg = rain_data_wkg[rain_data_wkg['stationName'] == 'Rainfall station']
+        
+        # deal with rows containing multiple measurements - strings split by '|'. Also converts dtypes to float.
+        rain_data_wkg['value'] = rain_data_wkg['value'].apply(lambda x: np.array(str(x).split('|'), dtype = float).mean())
+        
+        rain_data_wkg = rain_data_wkg.groupby('stationReference').agg({'easting':'max', 'northing': 'max',  # dummy fns - all coords will be the same for each station
+                                                                         'value':rain_plot_type})
 
-        plt.scatter(rain_data_wkg['easting'], rain_data_wkg['northing'], s = rain_data_wkg['value'], label = 'Rainfall')
+        plt.scatter(rain_data_wkg['easting'], rain_data_wkg['northing'], s = rain_data_wkg['value'], label = rain_plot_type.capitalize()+' rainfall')
         plt.legend()
     
     if isinstance(river_data, pd.DataFrame):
