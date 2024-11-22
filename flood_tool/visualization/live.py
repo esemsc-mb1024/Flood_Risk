@@ -139,7 +139,7 @@ def get_latest_rainfall_readings() -> pd.DataFrame:
 
     dframe.set_index(['stationReference', 'dateTime'], inplace=True)
 
-    dframe['parameter'] = 'rainfail'
+    dframe['parameter'] = 'rainfall'
 
     dframe['value'] = pd.to_numeric(dframe['value'], errors='coerce')
 
