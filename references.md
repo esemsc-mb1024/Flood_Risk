@@ -33,6 +33,6 @@ Add any external references here. This could be links to other documentation, or
 ## Journal Articles
 
 ## AI usage
-https://chatgpt.com/share/674067ab-8f14-800b-8e95-efa54ca68202
-https://chatgpt.com/share/674065c8-5ea8-8006-9e95-981f8b9fddbe
-*To be written by your team during the week explaining how your group used AI tools in developing your code*. Include links to ChatGPT conversations whenever you can.
+
+- [ChatGPT Session 1](https://chatgpt.com/share/674067ab-8f14-800b-8e95-efa54ca68202)
+- [ChatGPT Session 2](https://chatgpt.com/share/674065c8-5ea8-8006-9e95-981f8b9fddbe)
