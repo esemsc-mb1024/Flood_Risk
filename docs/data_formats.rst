@@ -2,9 +2,6 @@
 Data Formats
 ============
 
-* Expand this section to describe any additional work on data formats you have done. *
-
-
 Unit level Data
 ===============
 
