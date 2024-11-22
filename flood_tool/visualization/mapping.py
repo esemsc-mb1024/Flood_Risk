@@ -1,4 +1,3 @@
-import folium
 import plotly.express as px
 import plotly.graph_objects as go
 import warnings
@@ -8,55 +7,13 @@ from flood_tool.geo import get_gps_lat_long_from_easting_northing
 from flood_tool.visualization.live import get_stations
 
 
-all = ['plot_circle', 'variable_heatmap', 'plot_stations']
+all = ['plot_circle', 'variable_heatmap', 'plot_stations', 'plot_rainfall_rate']
 
 rain_class_colour = {'dry':0,
                     'slight': 10,
                     'moderate': 20,
                     'heavy': 30,
                     'violent':40}
-
-
-def plot_circle(lat, lon, radius, map=None, **kwargs):
-    '''
-    Plot a circle on a map (creating a new folium map instance if necessary).
-
-    Parameters
-    ----------
-
-    lat: float
-        latitude of circle to plot (degrees)
-    lon: float
-        longitude of circle to plot (degrees)
-    radius: float
-        radius of circle to plot (m)
-    map: folium.Map
-        existing map object
-
-    Returns
-    -------
-
-    Folium map object
-
-    Examples
-    --------
-
-    >>> import folium
-    >>> plot_circle(52.79, -2.95, 1e3, map=None) # doctest: +SKIP
-    '''
-
-    if not map:
-        map = folium.Map(location=[lat, lon], control_scale=True)
-
-    folium.Circle(
-        location=[lat, lon],
-        radius=radius,
-        fill=True,
-        fillOpacity=0.6,
-        **kwargs,
-    ).add_to(map)
-
-    return map
 
 def variable_heatmap(data, variable,
                      radius = 5, map_style = 'basic', 
@@ -126,7 +83,9 @@ def variable_heatmap(data, variable,
         return fig
     else:
         fig.show()
-    
+
+
+
 def plot_stations(station_data = '', resolution = 'high', marker_symbol = 'x', 
                   width = 750, height = 750, return_ = False):
     '''
@@ -188,7 +147,7 @@ def plot_stations(station_data = '', resolution = 'high', marker_symbol = 'x',
 
 def get_rain_class(rainfall, time_mins = 60):
     '''
-    Get the classification for rainfall in a given timeperiod. 
+    Helper function to get the classification for rainfall in a given timeperiod. 
 
     Parameters
     ----------
@@ -254,9 +213,10 @@ def plot_rainfall_rate(weather_data:pd.DataFrame, hour = None, date = None,
     stations = get_stations()
     
     data_wkg = data_wkg.loc[data_wkg['parameter'] == 'rainfall']
-    data_wkg.loc[:,'value'] = data_wkg['value'].astype(float)
+    data_wkg['value'] = data_wkg['value'].astype(float)
 
     # convert to datetime
+    data_wkg['dateTime'] = pd.to_datetime(data_wkg['dateTime'])
     data_wkg['hour'] = data_wkg['dateTime'].dt.hour
     data_wkg['date'] = data_wkg['dateTime'].dt.date
 
@@ -315,5 +275,3 @@ def plot_rainfall_rate(weather_data:pd.DataFrame, hour = None, date = None,
         return fig
     else:
         fig.show()
-
-
