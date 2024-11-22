@@ -38,32 +38,104 @@ This README file *should be updated* over the course of your group's work to rep
 
 ### Software Installation Guide
 
+#### Prerequisites
+1. Python Version: Ensure you have Python 3.8 or above installed on your system.
+2. Package Management: Install pip for managing Python packages if not already installed.
+3. Environment: It is recommended to use a virtual environment (e.g., venv or conda) to avoid dependency conflicts.
+
+#### Installation Steps
+#### Via pip:
 The flood risk prediction tool can be installed using [pip](https://pip.pypa.io/en/stable/):
 
 ```bash
 pip install flood_tool
 ```
 
+#### Via GitHub:
+1. Clone [the Repository](https://github.com/ese-ada-lovelace-2024/ads-deluge-ure/tree/main)
+```bash
+git clone [<repository_url>](https://github.com/ese-ada-lovelace-2024/ads-deluge-ure/tree/main)
+cd ads-deluge-ure
+```
+2. Install Required Dependencies
+
+Install all required packages using the following command:
+```bash
+pip install -r requirements.txt
+```
+
+
 ### User instructions
+#### Overview
+This software provides tools for:
 
-The flood risk prediction tool (flood tool) provides a variety of analysis tools to help evaluate the risk of flooding across England at the postcocde level.
+- Predicting flood risk classifications based on geographical data.
+- Estimating property values, population counts, and flood risks for specified locations.
+- Imputing missing values in postcode-related datasets.
+- Converting and utilizing geographical coordinate data for analysis.
 
-Prediction methods are provided via `flood_tool.Tool()`. The primary use of this class is to estimate the annual human or economic flood risk in a given area in England, specified by postcodes. These methods are accessed via `Tool().estimate_annual_human_flood_risk()` and `Tool().estimate_annual_flood_economic_risk()`. The user can additionally access methods to estimate the underlying variables used in these estimates, such as median house price (`Tool().predict_median_house_price()`), or whether a postcode has been flooded in the past (`Tool().predict_historic_flooding()`).
+#### How to Use
+1. Initialize the Tool Class: Import the Tool class and initialize it with appropriate data files:
+```bash
+from <package_name> import Tool
 
-The module additionally provides functionality to visualise flood data. Interactive heatmaps of flood risk are available using `flood_tool.variable_heatmap()`, specifying the risk variable to be plot. Rainfall measurements from the [Environment Agency flood monitoring stations](https://environment.data.gov.uk/flood-monitoring/doc/rainfall) can be plot using `flood_tool.plot_rainfall_rate()`.
+tool = Tool(
+    labelled_unit_data='path/to/labelled_data.csv',
+    unlabelled_unit_data='path/to/unlabelled_data.csv',
+    sector_data='path/to/sector_data.csv',
+    district_data='path/to/district_data.csv'
+)
+```
 
-An example workflow is provided below:
+2. Fit Models: Train the models using the labeled data:
+```bash
+tool.fit(models=["hf_Random_Forest_Classifier", "hf_XGBClassifier"])
+```
 
+3. Make Predictions:
+```bash
+# Predict flood risk based on postcodes:
+risk_predictions = tool.predict_flood_class_from_postcode(['AB12 3CD'])
+print(risk_predictions)
+
+# Predict house prices:
+house_prices = tool.predict_median_house_price(['AB12 3CD'])
+print(house_prices)
+```
+
+4. Estimate Population or Economic Risk:
+```bash
+# Estimate population for a postcode sector:
+population = tool.estimate_total_population(['AB12 3'])
+print(population)
+
+# Estimate economic flood risk:
+economic_risk = tool.estimate_annual_flood_economic_risk(['AB12 3CD'])
+print(economic_risk)
+```
+
+5. Handle Missing Data: Use the impute_missing_values function to handle missing data:
+```bash
+imputed_data = tool.impute_missing_values(dataframe)
+```
+
+6. Geographical Conversions: Convert and lookup geographical data as needed:
+```bash
+flood_classes = tool.predict_flood_class_from_WGS84_locations(
+    longitudes=[-0.1276],
+    latitudes=[51.5074]
+)
+print(flood_classes)
+```
+
+7. The tool can also be used to visualse outptus. An example workflow is shown below:
 ```python
 import flood_tool as ft
 import pandas as pd
 
 tool = ft.Tool()
 
-models_to_train = ['fcp_Random_Forest_Classifier',  # model for flood probability
-                   'all_england_median',]  # model for house prices
-
-tool.fit(models = models_to_train)  # fit using default data
+tool.fit()  # fit all models using default data
 
 postcodes = ['GL6 0PY', 'GL5 1AA', 'SW1A 1AA', 'CH65 6RZ']
 
@@ -71,30 +143,14 @@ postcode_human_flood_risk = tool.estimate_annual_human_flood_risk(postcodes).res
 postcode_economic_flood_risk = tool.estimate_annual_flood_economic_risk(postcodes)
 
 # plot the economic flood risk
-ft.variable_heatmap(postcode_economic_flood_risk, variable = 'humanRisk')
+ft.variable_heatmap(postcode_economic_flood_risk, variable = 'economicRisk')
 ```
 
 
 
 ### Documentation
 
-*This section should be updated during the week.*
-
-The code includes a basic [Sphinx](https://www.sphinx-doc.org) documentation. On systems with Sphinx installed, this can be built by running
-
-```bash
-python -m sphinx docs html
-```
-
-then viewing the generated `index.html` file in the `html` directory in your browser.
-
-For systems with [LaTeX](https://www.latex-project.org/get/) installed, a manual PDF can be generated by running
-
-```bash
-python -m sphinx  -b latex docs latex
-```
-
-Then follow the instructions to process the `FloodTool.tex` file in the `latex` directory in your browser.
+See the [`docs` folder](https://github.com/ese-ada-lovelace-2024/ads-deluge-ure/tree/main/docs) for full documentation.
 
 ### Testing
 
@@ -104,7 +160,7 @@ The tool includes several tests, which you can use to check its operation on you
 python -m pytest --doctest-modules flood_tool
 ```
 
-### Reading list (this can be updated as you go)
+### Reading list
 
  - [A guide to coordinate systems in Great Britain](https://webarchive.nationalarchives.gov.uk/20081023180830/http://www.ordnancesurvey.co.uk/oswebsite/gps/information/coordinatesystemsinfo/guidecontents/index.html)
 
