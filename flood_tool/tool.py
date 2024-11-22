@@ -57,7 +57,7 @@ flood_class_from_postcode_methods = {
 
 flood_class_from_location_methods = {
     'all_zero_risk': 'All zero risk',
-    'fcpl_Random_Forest_Classifier': RandomForestRegressor(
+    'fcpl_Random_Forest_Classifier': RandomForestClassifier(
         n_estimators=100,
         min_samples_split=5,
         min_samples_leaf=2,
@@ -201,6 +201,51 @@ class Tool(object):
 
     # Define a function for data processing
     def _get_train_test_data(self, model):
+        """
+        Prepares training and testing data for a given model by processing features,
+        handling missing values, and applying transformations.
+
+        Parameters
+        ----------
+        model : str
+            The key identifying the model type. Must match one of the predefined
+            method groups such as `flood_class_from_postcode_methods`, 
+            `flood_class_from_location_methods`, `historic_flooding_methods`,
+            `local_authority_methods`, or `house_price_methods`.
+
+        Returns
+        -------
+        tuple
+            A tuple containing:
+            - X_train : pandas.DataFrame
+                The transformed feature set for training.
+            - X_test : pandas.DataFrame
+                The transformed feature set for testing.
+            - y : pandas.Series
+                The target variable for training.
+
+        Raises
+        ------
+        ValueError
+            If the provided model key is not found in any of the predefined method groups.
+
+        Notes
+        -----
+        - This function builds pipelines to preprocess features, including logarithmic,
+        scaling, standardization, one-hot encoding, and frequency encoding.
+        - Handles missing values and outliers based on the model type.
+        - Generates additional interaction features (e.g., multiplication and division
+        interactions between `easting` and `northing`).
+
+        Examples
+        --------
+        Example usage of `_get_train_test_data`:
+
+        >>> tool = Tool()
+        >>> X_train, X_test, y = tool._get_train_test_data("hf_Random_Forest_Classifier")
+        >>> print(X_train.shape, X_test.shape, y.shape)
+        (1000, 20) (300, 20) (1000,)
+        """
         from sklearn.pipeline import Pipeline
         from sklearn.preprocessing import OneHotEncoder, RobustScaler, StandardScaler, FunctionTransformer
         from sklearn.base import BaseEstimator, TransformerMixin
@@ -322,7 +367,6 @@ class Tool(object):
         return X_train, X_test, y
 
     
-    
     # Define another function for updating labeled data
     def _update_labels(self, update_labels):
         """
@@ -342,23 +386,58 @@ class Tool(object):
     def fit(self, models: List = [], update_labels: str = '',
         update_hyperparameters: bool = False, **kwargs):
         """
-        Fit/train models using a labelled set of samples and predict test data.
+        Fit/train specified models using a labeled dataset and make predictions on test data.
+
+        This method updates the labeled data if a new dataset is provided, trains the specified
+        models using the labeled dataset, and makes predictions on the test data. Optionally,
+        hyperparameters for the models can be updated during training.
 
         Parameters
         ----------
-        models : list of model keys
-            Models to fit/train.
+        models : list of str, optional
+            List of model keys to train. If not provided, all available models
+            will be trained by default.
         update_labels : str, optional
-            Filename of a .csv file containing an updated labelled dataset.
+            Path to a .csv file containing an updated labeled dataset. If provided,
+            the labeled dataset will be updated before training.
         update_hyperparameters : bool, optional
-            If True, models may tune their hyperparameters, where possible.
+            Whether to allow hyperparameter tuning for the models during training. Default is False.
         **kwargs : dict
-            Additional hyperparameter arguments to pass to the model.
+            Additional hyperparameters to pass to the models during training, if applicable.
 
         Returns
         -------
-        pd.DataFrame
-            A DataFrame containing the training and test data, along with predictions.
+        None
+            This method does not return a value but updates the trained model objects and 
+            stores the combined prediction DataFrame in `self._result_df`.
+
+        Raises
+        ------
+        ValueError
+            If a specified model key is not found in any predefined model groups.
+        RuntimeError
+            If predictions fail or the data is improperly formatted.
+
+        Notes
+        -----
+        - The method first updates the labeled dataset if `update_labels` is provided.
+        - Training is performed on the labeled dataset, and predictions are made on
+        the test dataset stored in `self.unlabelled_unit_data`.
+        - For classification models in `historic_flooding_methods`, predictions are 
+        thresholded using predefined probabilities.
+        - Results are stored as a combined DataFrame with test predictions and labeled
+        data merged together.
+
+        Examples
+        --------
+        Example usage of `fit` method:
+
+        >>> tool = Tool()
+        >>> tool.fit(models=["hf_Random_Forest_Classifier", "hf_XGBClassifier"], 
+                    update_labels="updated_labels.csv",
+                    update_hyperparameters=True, max_depth=10, n_estimators=200)
+        >>> result = tool._result_df["hf_Random_Forest_Classifier"]
+        >>> print(result.head())
         """
         # Update labelled data if provided
         if update_labels:
@@ -441,11 +520,10 @@ class Tool(object):
             self._result_df[model] = combined_df
 
 
-
-
     def lookup_easting_northing(self, postcodes: Sequence,
                                 dtype: np.dtype = np.float64) -> pd.DataFrame:
-        '''Get a dataframe of OS eastings and northings from a sequence of
+        '''
+        Get a dataframe of OS eastings and northings from a sequence of
         input postcodes in the labelled or unlabelled datasets.
 
         Parameters
@@ -495,9 +573,11 @@ class Tool(object):
 
         return frame.loc[postcodes, ['easting', 'northing']].astype(dtype)
 
+
     def lookup_lat_long(self, postcodes: Sequence,
                         dtype: np.dtype = np.float64) -> pd.DataFrame:
-        '''Get a Pandas dataframe containing GPS latitude and longitude
+        '''
+        Get a Pandas dataframe containing GPS latitude and longitude
         information for a sequence of postcodes in the labelled or
         unlabelled datasets.
 
@@ -543,11 +623,13 @@ class Tool(object):
         return pd.DataFrame({'longitude': longitudes, 'latitude':latitudes},
                             index=postcodes, dtype=dtype)
 
+
     def impute_missing_values(self, dataframe: pd.DataFrame,
                               method: str = 'knn',
                               constant_values: dict = IMPUTATION_CONSTANTS
                               ) -> pd.DataFrame:
-        '''Impute missing values in a dataframe.
+        '''
+        Impute missing values in a dataframe.
 
         Parameters
         ----------
@@ -664,30 +746,50 @@ class Tool(object):
 
         return dataframe
 
+
     def predict_flood_class_from_postcode(self, postcodes: Sequence[str],
                                           method: str = 'all_zero_risk'
                                           ) -> pd.Series:
-        '''
-        Generate series predicting flood probability classification
-        for a collection of poscodes.
+        """
+        Predict flood probability classification for a collection of postcodes.
+
+        This method generates predictions of flood risk classifications for a given
+        list of postcode units, using the specified classification method. If the
+        method is 'all_zero_risk', the function assigns a default classification to
+        all postcodes. For trained models, it retrieves predictions from the results
+        stored in `self._result_df`.
 
         Parameters
         ----------
-
-        postcodes : sequence of strs
-            Sequence of postcode units.
-        method : str (optional)
-            optionally specify (via a key in the
-            `get_flood_class_from_postcode_methods` dict) the classification
-            method to be used.
+        postcodes : sequence of str
+            A sequence (e.g., list or array) of postcode units to generate predictions for.
+        method : str, optional
+            The classification method to use. Must be a key in the 
+            `flood_class_from_postcode_methods` dictionary or 'all_zero_risk'.
+            Default is 'all_zero_risk'.
 
         Returns
         -------
-
         pandas.Series
-            Series of flood risk classification labels indexed by postcodes.
-            Returns NaN for postcode units not in the available postcode files.
-        '''
+            A Series of flood risk classification labels indexed by the provided
+            postcodes. For postcodes not present in the trained model's result data,
+            the method assigns `NaN` as the value.
+
+        Raises
+        ------
+        RuntimeError
+            If the specified method is not trained or not found in `self._trained_models`.
+        ValueError
+            If the result DataFrame for the specified method is missing or if the
+            target column for predictions is not present in the result DataFrame.
+
+        Notes
+        -----
+        - If 'all_zero_risk' is specified as the method, the function assigns a 
+        default classification of 1 to all postcodes.
+        - For trained models, the function retrieves predictions from 
+        `self._result_df` based on the specified method.
+        """
 
         if method == 'all_zero_risk':
             return pd.Series(
@@ -717,6 +819,7 @@ class Tool(object):
         predictions = predictions.reindex(postcodes, fill_value=np.nan)
  
         return pd.Series(predictions, name=target_column)
+
 
     def lookup_postcode(self, eastings: Sequence[float], northings: Sequence[float],
                     dtype: np.dtype = np.float64) -> pd.Series:
@@ -774,32 +877,52 @@ class Tool(object):
         # Return the postcodes, with index matching the input
         return pd.Series(result['postcode'].values, index=range(len(eastings)), name='postcode')
 
+
     def predict_flood_class_from_OSGB36_location(
             self, eastings: Sequence[float], northings: Sequence[float],
             method: str = 'all_zero_risk') -> pd.Series:
         '''
-        Generate series predicting flood probability classification
-        for a collection of locations given as eastings and northings
-        on the Ordnance Survey National Grid (OSGB36) datum.
+        Predict flood probability classification for a collection of locations.
+
+        This method generates flood risk classification predictions for a given
+        set of geographic coordinates specified as eastings and northings on the
+        Ordnance Survey National Grid (OSGB36) datum. If the method is 'all_zero_risk',
+        it assigns a default classification to all locations. For trained models,
+        it retrieves predictions based on the nearest neighbor in the result dataset.
 
         Parameters
         ----------
-
-        eastings : sequence of floats
-            Sequence of OSGB36 eastings.
-        northings : sequence of floats
-            Sequence of OSGB36 northings.
-        method : str (optional)
-            optionally specify (via a key in the
-            get_flood_class_from_location_methods dict) the classification
-            method to be used.
+        eastings : sequence of float
+            Sequence of OSGB36 easting coordinates.
+        northings : sequence of float
+            Sequence of OSGB36 northing coordinates.
+        method : str, optional
+            The classification method to use. Must be a key in the 
+            `flood_class_from_location_methods` dictionary or 'all_zero_risk'.
+            Default is 'all_zero_risk'.
 
         Returns
         -------
-
         pandas.Series
-            Series of flood risk classification labels indexed by locations
-            as an (easting, northing) tuple.
+            A Series of flood risk classification labels indexed by location tuples
+            in the form `(easting, northing)`. For locations where predictions are
+            not available, `NaN` is returned.
+
+        Raises
+        ------
+        RuntimeError
+            If the specified method is not trained or not found in `self._trained_models`.
+        ValueError
+            If the result DataFrame for the specified method is missing or does not
+            contain the required columns ('easting', 'northing', target_column).
+
+        Notes
+        -----
+        - If the method is 'all_zero_risk', the function assigns a default classification
+        of 1 to all locations.
+        - For trained models, the function uses a KDTree for nearest neighbor search
+        to match the input locations with the result dataset.
+        - The returned predictions are indexed by the input `(easting, northing)` tuples.
         '''
         from scipy.spatial import KDTree
         if method == 'all_zero_risk':
@@ -845,27 +968,49 @@ class Tool(object):
             self, longitudes: Sequence[float], latitudes: Sequence[float],
             method: str = 'all_zero_risk') -> pd.Series:
         '''
-        Generate series predicting flood probability classification
-        for a collection of WGS84 datum locations.
+        Predict flood probability classification for a collection of WGS84 locations.
+
+        This method generates flood risk classification predictions for a given
+        set of geographic coordinates specified as WGS84 longitudes and latitudes.
+        If the method is 'all_zero_risk', it assigns a default classification to
+        all locations. For trained models, it first converts WGS84 coordinates
+        to OSGB36 coordinates and then retrieves predictions based on the transformed
+        coordinates.
 
         Parameters
         ----------
-
-        longitudes : sequence of floats
-            Sequence of WGS84 longitudes.
-        latitudes : sequence of floats
-            Sequence of WGS84 latitudes.
-        method : str (optional)
-            optionally specify (via a key in
-            get_flood_class_from_location_methods dict) the classification
-            method to be used.
+        longitudes : sequence of float
+            A sequence of WGS84 longitude coordinates.
+        latitudes : sequence of float
+            A sequence of WGS84 latitude coordinates.
+        method : str, optional
+            The classification method to use. Must be a key in the
+            `flood_class_from_location_methods` dictionary or 'all_zero_risk'.
+            Default is 'all_zero_risk'.
 
         Returns
         -------
-
         pandas.Series
-            Series of flood risk classification labels multi-indexed by
-            location as a (longitude, latitude) pair.
+            A Series of flood risk classification labels multi-indexed by location
+            tuples in the form `(longitude, latitude)`. For locations where predictions
+            are not available, `NaN` is returned.
+
+        Raises
+        ------
+        RuntimeError
+            If the specified method is not trained or not found in `self._trained_models`.
+        ValueError
+            If the transformation from WGS84 to OSGB36 coordinates fails or produces
+            invalid results.
+
+        Notes
+        -----
+        - If the method is 'all_zero_risk', the function assigns a default classification
+        of 1 to all locations.
+        - For trained models, WGS84 coordinates are first transformed to OSGB36
+        coordinates using the `get_easting_northing_from_gps_lat_long` function.
+        - Predictions are generated using the OSGB36 coordinates and the method
+        `predict_flood_class_from_OSGB36_location`.
         '''
 
         if method == 'all_zero_risk':
@@ -888,54 +1033,51 @@ class Tool(object):
 
         return predictions        
 
+
     def predict_median_house_price(
             self, postcodes: Sequence[str],
             method: str = 'all_england_median'
             ) -> pd.Series:
         '''
-        Generate series predicting median house price for a collection
-        of poscodes.
+        Predict median house prices for a collection of postcodes.
+
+        This method generates estimates of median house prices for the given
+        postcodes using the specified regression method. If the method is
+        'all_england_median', the function assigns the median house price
+        from the entire dataset to all postcodes. For trained regression models,
+        it retrieves predictions from the results stored in `self._result_df`.
 
         Parameters
         ----------
-
-        postcodes : sequence of strs
-            Sequence of postcode units.
-        method : str (optional)
-            optionally specify (via a key in the
-            get_house_price_methods dict) the regression
-            method to be used.
+        postcodes : sequence of str
+            A sequence (e.g., list or array) of postcode units to generate predictions for.
+        method : str, optional
+            The regression method to use. Must be a key in the
+            `house_price_methods` dictionary or 'all_england_median'.
+            Default is 'all_england_median'.
 
         Returns
         -------
-
         pandas.Series
-            Series of median house price estimates indexed by postcodes.
-        '''
-        '''
-        # Check if the model is already trained
-        if method not in self._trained_models:
-            print(f"Model {method} not found. Training model...")
-            # If the model isn't trained, call fit to train it
-            self.fit(models=[method])
+            A Series of median house price estimates indexed by postcodes.
+            For postcodes not present in the trained model's result data,
+            the method assigns `NaN` as the value.
 
-        if method == 'all_england_median':
+        Raises
+        ------
+        RuntimeError
+            If the specified method is not trained or not found in `self._trained_models`.
+        ValueError
+            If the result DataFrame for the specified method is missing or does
+            not contain the required target column.
 
-            model = self._trained_models.get(method)
-            if model is None:
-                raise ValueError(f"Model {method} not trained and failed to train.")
-            
-    
-            postcode_data = self._postcodedb[self._postcodedb['postcode'].isin(postcodes)]
-            predictions = model.predict(postcode_data)
-
-            return pd.Series(
-                data=np.full(len(postcodes), predictions),
-                index=np.asarray(postcodes),
-                name='medianPrice',
-            )
-        else:
-            raise ValueError(f"No result DataFrame found for the method: {method}")
+        Notes
+        -----
+        - If the method is 'all_england_median', the function assigns the median
+        house price from the labeled dataset to all postcodes.
+        - For trained models, predictions are retrieved based on the specified method.
+        - If the model specified by `method` is not trained, the function
+        automatically calls `self.fit()` to train the model.
         '''
 
         if method not in self._trained_models:
@@ -965,33 +1107,50 @@ class Tool(object):
 
             return pd.Series(prediction, name=target_column)
 
+
     def predict_local_authority(
         self, eastings: Sequence[float], northings: Sequence[float],
         method: str = 'all_nan'
     ) -> pd.Series:
         '''
-        Generate series predicting local authorities in m for a sequence
-        of OSGB36 locations.
+        Predict local authorities for a sequence of OSGB36 locations.
+
+        This method generates predictions for the local authorities associated with
+        a given set of OSGB36 coordinates (eastings and northings). If the method is
+        'all_nan', it assigns `NaN` to all input locations. For trained models, it
+        retrieves predictions based on the nearest neighbor in the result dataset.
 
         Parameters
         ----------
-
-        eastingss : sequence of floats
-            Sequence of OSGB36 eastings.
-        northings : sequence of floats
-            Sequence of OSGB36 northings.
-        method : str (optional)
-            optionally specify (via a key in the
-            local_authority_methods dict) the classification
-            method to be used.
+        eastings : sequence of float
+            A sequence of OSGB36 easting coordinates.
+        northings : sequence of float
+            A sequence of OSGB36 northing coordinates.
+        method : str, optional
+            The classification method to use. Must be a key in the 
+            `local_authority_methods` dictionary or 'all_nan'.
+            Default is 'all_nan'.
 
         Returns
         -------
-
         pandas.Series
-            Series of predicted local authorities for the input
-            locations, and multiindexed by the location as a
-            (easting, northing) tuple.
+            A Series of predicted local authorities for the input locations, indexed
+            by multi-index tuples in the form `(easting, northing)`.
+
+        Raises
+        ------
+        RuntimeError
+            If the specified method is not trained or not found in `self._trained_models`.
+        ValueError
+            If the result DataFrame for the specified method is missing or does not
+            contain the required columns ('easting', 'northing', 'localAuthority').
+
+        Notes
+        -----
+        - If the method is 'all_nan', the function assigns `NaN` to all locations.
+        - For trained models, the method uses a KDTree for nearest neighbor search
+        to find the closest location in the result dataset and retrieve predictions.
+        - The returned predictions are indexed by the input `(easting, northing)` tuples.
         '''
         from scipy.spatial import KDTree
 
@@ -1030,30 +1189,47 @@ class Tool(object):
     
         return result
 
+
     def predict_historic_flooding(
             self, postcodes: Sequence[str],
             method: str = 'all_false'
             ) -> pd.Series:
         '''
-        Generate series predicting whether a collection of postcodes
-        has experienced historic flooding.
+        Predict whether a collection of postcodes has experienced historic flooding.
+
+        This method generates predictions indicating whether a given list of postcodes
+        has historically experienced flooding. If the method is 'all_false', it assigns
+        `False` to all postcodes. For trained classification models, it retrieves predictions
+        from the results stored in `self._result_df`.
 
         Parameters
         ----------
-
-        postcodes : sequence of strs
-            Sequence of postcode units.
-        method : str (optional)
-            optionally specify (via a key in the
-            historic_flooding_methods dict) the classification
-            method to be used.
+        postcodes : sequence of str
+            A sequence (e.g., list or array) of postcode units to generate predictions for.
+        method : str, optional
+            The classification method to use. Must be a key in the
+            `historic_flooding_methods` dictionary or 'all_false'.
+            Default is 'all_false'.
 
         Returns
         -------
-
         pandas.Series
-            Series indicating whether a postcode experienced historic
-            flooding, indexed by the postcodes.
+            A Series indicating whether each postcode has experienced historic flooding,
+            indexed by the postcodes. Missing postcodes are assigned `NaN`.
+
+        Raises
+        ------
+        RuntimeError
+            If the specified method is not trained or not found in `self._trained_models`.
+        ValueError
+            If the result DataFrame for the specified method is missing or does not
+            contain the required target column.
+
+        Notes
+        -----
+        - If the method is 'all_false', the function assigns `False` to all postcodes.
+        - For trained models, the function retrieves predictions based on the specified method.
+        - Predictions for postcodes not present in the result dataset are filled with `NaN`.
         '''
 
         if method == 'all_false':
@@ -1088,8 +1264,9 @@ class Tool(object):
 
         return pd.Series(data=predictions, name='historicallyFlooded')
 
+
     def estimate_total_value(self, postal_data: Sequence[str], 
-                             prediction_method = 'hp_XGBRegressor',
+                             prediction_method = 'all_england_median',
                              imputation_method = 'knn') -> pd.Series:
         '''
         Return a series of estimates of the total property values
@@ -1145,7 +1322,7 @@ class Tool(object):
 
             # join the median house price. as we are using sector data, we will take the mean of all postcodes (i.e. the mean-median price)
             house_price_data['postcodeSector'] = house_price_data['postcode'].apply(lambda x: x.split()[0]+' '+x.split()[1][0])
-            out = out.join(house_price_data.groupby('postcodeSector').agg({'medianPrice':'mean'}), on = 'postcodeSector')
+            out = out.join(house_price_data.groupby('postcodeSector').agg('mean'), on = 'postcodeSector')
 
         else:
             postal_data_type = 'postcode'
@@ -1166,26 +1343,37 @@ class Tool(object):
 
     def estimate_total_population(self, postal_data: Sequence[str]) -> pd.Series:
         '''
-        Return a series of estimates of the total population
-        of a sequence of postcode units or postcode sectors.
+        Estimate the total population for a sequence of postcode units or sectors.
 
-        The estimate is based on data on the headcount of postocode
-        sectors. Due to this, estimates of sector data will be more 
-        precise.
+        This method calculates population estimates for either postcode units or
+        postcode sectors based on sector-level headcount data. Estimates for
+        postcode sectors are more precise due to the aggregated nature of the data,
+        while estimates for postcode units are derived by distributing the sector
+        population among its units.
 
         Parameters
         ----------
-
-        postal_data : sequence of strs
-            Sequence of postcode units or postcode sectors (either
-            may be used).
-
+        postal_data : sequence of str
+            A sequence of postcode units (e.g., "AB1 2CD") or postcode sectors
+            (e.g., "AB1 2").
 
         Returns
         -------
-
         pandas.Series
-            Series of total population estimates indexed by locations.
+            A Series containing the total population estimates, indexed by the input
+            postcodes (either postcode units or postcode sectors).
+
+        Raises
+        ------
+        ValueError
+            If the input `postal_data` format is invalid or cannot be processed.
+
+        Notes
+        -----
+        - For postcode sectors, the population is directly retrieved from sector-level
+        data.
+        - For postcode units, the population is estimated by dividing the sector
+        population equally among all units in the sector.
         '''
         # get sector data for reference
         sector_data = self.sector_data.copy()
@@ -1217,29 +1405,41 @@ class Tool(object):
                                          risk_labels: [pd.Series | None] = None
                                          ) -> pd.Series:
         '''
-        Return a series of estimates of the risk to human life for a
-        collection of postcodes.
+        Estimate the annual human flood risk for a collection of postcodes.
 
-        Risk is defined here as an impact coefficient (0.1) multiplied by the
-        estimated number of people under threat multiplied by the probability
-        of an event. I.e.:
+        This method calculates the total annual risk to human life for each
+        given postcode, based on population estimates and flood probability.
+        Risk is defined as:
             Risk = 0.1 * (total population) * (flood probability)
+
+        If `risk_labels` are not provided, the method predicts flood risk
+        classifiers using `predict_flood_class_from_postcode`.
 
         Parameters
         ----------
-
-        postcodes : sequence of strs
-            Sequence of postcode units.
-        risk_labels: pandas.Series (optional)
-            Series containing flood risk classifiers, as
-            predicted by get_flood_class_from_postcodes.
+        postcodes : sequence of str
+            A sequence of postcode units for which flood risk is to be estimated.
+        risk_labels : pandas.Series, optional
+            A Series containing flood risk classifications, indexed by postcodes.
+            If not provided, the method will automatically predict risk labels
+            using the internal model.
 
         Returns
         -------
-
         pandas.Series
-            Series of total annual human flood risk estimates
-            indexed by postcode.
+            A Series of total annual human flood risk estimates, indexed by postcode.
+
+        Raises
+        ------
+        ValueError
+            If the population data or flood probabilities are missing or invalid.
+
+        Notes
+        -----
+        - The flood risk probability is mapped from the flood risk classification
+        using `self._class_to_flood_prob`.
+        - Population data is estimated using the `estimate_total_population` method.
+        - The impact coefficient is set as a constant (0.1) for all calculations.
         '''
         if isinstance(risk_labels, type(None)):
             # if no risk labels specified, predict using our model
@@ -1267,36 +1467,56 @@ class Tool(object):
             imputation_method: str = 'knn'
             ) -> pd.Series:
         '''
-        Return a series of estimates of the total economic property risk
-        for a collection of postcodes.
+        Estimate the annual economic flood risk for a collection of postcodes.
 
-        Risk is defined here as a damage coefficient (0.05) multiplied by the
-        value under threat multiplied by the probability of an event. I.e.:
+        This method calculates the total annual economic flood risk for each given postcode
+        based on property values and flood probabilities. The risk is defined as:
             Risk = 0.05 * (total property value) * (flood probability)
+
+        If `risk_labels` are not provided, the method predicts flood risk classifiers
+        using the specified prediction method. Missing property values are imputed
+        using the chosen imputation strategy.
 
         Parameters
         ----------
-
-        postcodes : sequence of strs
-            Sequence of postcode units.
-        risk_labels: pandas.Series (optional)
-            optionally provide a Pandas Series containing flood risk
-            classifiers, as predicted by get_flood_class_from_postcodes.
-        prediction_method: str (optional)
-            The method to predict medianPrice for in the unlabelled dataset.
-            Methods should be taken from `flood_tool.house_price_methods`.
-        imputation_method : str (optional)
-            The strategy to impute missing values in the house price 
-            data with. One of `knn`, `most_frequent`, `mean`, or 
-            another strategy recognised by sklearn's SimpleImputer.
-
+        postcodes : sequence of str
+            A sequence of postcode units for which economic flood risk is to be estimated.
+        risk_labels : pandas.Series, optional
+            A Pandas Series containing flood risk classifications, indexed by postcodes.
+            If not provided, the method will predict risk labels using the specified 
+            `prediction_method['flood_class']`.
+        prediction_method : dict, optional
+            A dictionary specifying the methods used for predictions:
+            - `'flood_class'`: The method to predict flood risk classifications. Must
+            be a key in `flood_tool.flood_class_from_postcode_methods`.
+            - `'total_value'`: The method to predict median property value. Must be
+            a key in `flood_tool.house_price_methods`.
+            Default is `{'flood_class': 'all_zero_risk', 'total_value': 'all_england_median'}`.
+        imputation_method : str, optional
+            The strategy to impute missing property values. Options include:
+            - `'knn'`: Use K-Nearest Neighbors for imputation.
+            - `'most_frequent'`: Fill missing values with the most frequent value.
+            - `'mean'`: Fill missing values with the mean.
+            - Any other strategy supported by sklearn's `SimpleImputer`.
+            Default is `'knn'`.
 
         Returns
         -------
-
         pandas.Series
-            Series of total annual economic flood risk estimates indexed
-            by postcode.
+            A Series of total annual economic flood risk estimates, indexed by postcode.
+
+        Raises
+        ------
+        ValueError
+            If the property value data or flood probabilities are missing or invalid.
+
+        Notes
+        -----
+        - The flood risk probability is mapped from the flood risk classification
+        using `self._class_to_flood_prob`.
+        - Property value data is estimated using the `estimate_total_value` method.
+        - Missing property values are handled using the specified imputation strategy.
+        - The damage coefficient is set as a constant (0.05) for all calculations.
         '''
         # if not provided, predict flood class. otherwise, just extract those provided
         if isinstance(risk_labels, type(None)):
